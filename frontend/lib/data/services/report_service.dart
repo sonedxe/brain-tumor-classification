@@ -4,8 +4,11 @@ import 'package:http/http.dart' as http;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:share_plus/share_plus.dart';
+
 import '../models/prediction_detail.dart';
 import '../models/prediction_model.dart';
+import 'api_service.dart';
 
 /// Datos mínimos para construir un reporte PDF (DTO puro).
 class ReportData {
@@ -74,6 +77,13 @@ class ReportData {
 ///
 /// MVVM: es un servicio de la capa Model; las vistas solo lo invocan.
 class ReportService {
+  ReportService({ApiService? apiService})
+      : _api = apiService ?? ApiService(),
+        _ownsApi = apiService == null;
+
+  final ApiService _api;
+  final bool _ownsApi;
+
   Future<Uint8List> buildReport({
     required ReportData data,
     Uri? gradcamUrl,
@@ -391,5 +401,28 @@ class ReportService {
     String two(int value) => value.toString().padLeft(2, '0');
     return '${date.year}-${two(date.month)}-${two(date.day)} '
         '${two(date.hour)}:${two(date.minute)}';
+  }
+
+  /// Descarga el informe PDF del backend y abre el dialogo nativo para
+  /// guardarlo o compartirlo (WhatsApp, Drive, correo, "Guardar en archivos"…).
+  ///
+  /// Unificado web-safe: usa `XFile.fromData` en todas las plataformas para
+  /// no romper la compilacion web con `dart:io`. Lanza [ApiException] con un
+  /// mensaje listo para mostrar al usuario.
+  Future<void> exportReport(int predictionId) async {
+    final bytes = await _api.fetchReportPdf(predictionId);
+    final name = 'informe-$predictionId.pdf';
+    final file = XFile.fromData(bytes, name: name, mimeType: 'application/pdf');
+    await Share.shareXFiles(
+      [file],
+      subject: 'Informe clinico #$predictionId',
+      text: 'Informe de apoyo al diagnostico (no reemplaza criterio medico).',
+    );
+  }
+
+  void dispose() {
+    if (_ownsApi) {
+      _api.dispose();
+    }
   }
 }

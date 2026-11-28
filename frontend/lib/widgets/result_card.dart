@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../core/confidence.dart';
 import '../core/theme.dart';
 import '../core/formatting.dart';
 import '../data/models/prediction_model.dart';
 import '../data/services/report_service.dart';
 import 'app_states.dart';
+import 'clinical_alert_banner.dart';
 import 'clinical_safety_card.dart';
+import 'confidence_badge.dart';
+import 'export_pdf_button.dart';
 import 'export_report_button.dart';
 
 /// Tarjeta con el resultado de la clasificacion.
@@ -31,6 +35,10 @@ class ResultCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (clinicalAlertFor(prediction) != null) ...[
+          ClinicalAlertBanner(prediction: prediction),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         _VerdictCard(prediction: prediction, color: color),
         const SizedBox(height: AppSpacing.lg),
         ClinicalSafetyCard(
@@ -49,6 +57,10 @@ class ResultCard extends StatelessWidget {
         if (gradcamUrl != null) ...[
           const SizedBox(height: AppSpacing.lg),
           _GradCamCard(url: gradcamUrl!),
+        ],
+        if (prediction.id != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          ExportPdfButton(predictionId: prediction.id!),
         ],
         const SizedBox(height: AppSpacing.lg),
         ExportReportButton(
@@ -144,6 +156,7 @@ class _VerdictCard extends StatelessWidget {
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.sm,
                         children: [
+                          ConfidenceBadge(confidence: prediction.confidence),
                           _MetaChip(
                             icon: Icons.speed,
                             text:

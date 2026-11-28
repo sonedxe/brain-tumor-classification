@@ -14,6 +14,7 @@ class PredictionModel {
     required this.modelVersion,
     required this.inferenceMs,
     this.gradcamPath,
+    this.id,
     this.isConclusive = true,
     this.triageLevel = 'bajo',
     this.recommendation = '',
@@ -21,6 +22,8 @@ class PredictionModel {
     this.topTwoMargin = 0.0,
   });
 
+  /// Id de la prediccion en el backend (nulo si se calculo sin conexion).
+  final int? id;
   final String label;
   final double confidence;
   final Map<String, double> probabilities;
@@ -60,6 +63,7 @@ class PredictionModel {
     );
 
     return PredictionModel(
+      id: (json['id'] as num?)?.toInt(),
       label: label,
       confidence: confidence,
       probabilities: probabilities,
@@ -79,6 +83,7 @@ class PredictionModel {
   }
 
   Map<String, dynamic> toJson() => {
+        if (id != null) 'id': id,
         'label': label,
         'confidence': confidence,
         'probabilities': probabilities,
