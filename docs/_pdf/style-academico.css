@@ -261,6 +261,12 @@ hr {
   letter-spacing: 0.2pt;
 }
 
+.cover-academic .escudo {
+  width: 38mm;
+  height: auto;
+  margin: 0 auto 6mm auto;
+}
+
 .cover-academic .gap {
   height: 12mm;
 }

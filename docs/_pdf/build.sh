@@ -59,8 +59,9 @@ build() {
 }
 
 build "arquitectura-cloud" \
-  "Arquitectura cloud propuesta — Clasificación de tumores cerebrales" \
-  "cover-arquitectura-cloud.html"
+  "Informe de arquitectura cloud computing — Clasificación de tumores cerebrales" \
+  "cover-arquitectura-cloud.html" \
+  "style-academico.css"
 
 build "pruebas-software" \
   "Informe de pruebas de software — Clasificación de tumores cerebrales" \
