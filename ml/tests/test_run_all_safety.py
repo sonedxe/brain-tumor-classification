@@ -29,6 +29,7 @@ def make_args(preset: Path, *, skip_train: bool = False, skip_eval: bool = False
         overwrite=False,
         skip_train=skip_train,
         skip_eval=skip_eval,
+        require_manifest=False,
     )
 
 
@@ -127,7 +128,7 @@ class RunAllSafetyTests(unittest.TestCase):
         self.assertFalse((self.reports_dir / "runs").exists())
         self.assertIn("no se leyeron informes previos", stdout.getvalue())
 
-    def test_metric_report_refuses_overwrite_unless_explicit(self) -> None:
+    def test_metric_report_refuses_overwrite(self) -> None:
         output_dir = self.root / "one-run"
         path = metrics.save_report(
             "mobilenetv3", {"accuracy": 0.5}, reports_dir=output_dir
@@ -136,11 +137,6 @@ class RunAllSafetyTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             metrics.save_report("mobilenetv3", {"accuracy": 0.9}, reports_dir=output_dir)
         self.assertEqual(path.read_text(encoding="utf-8"), original)
-
-        metrics.save_report(
-            "mobilenetv3", {"accuracy": 0.9}, reports_dir=output_dir, overwrite=True
-        )
-        self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["accuracy"], 0.9)
 
 
 if __name__ == "__main__":

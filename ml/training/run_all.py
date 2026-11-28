@@ -52,6 +52,8 @@ def parse_args() -> argparse.Namespace:
                         help="Permite reemplazar los artefactos existentes de cada modelo")
     parser.add_argument("--skip-train", action="store_true")
     parser.add_argument("--skip-eval", action="store_true")
+    parser.add_argument("--require-manifest", action="store_true",
+                        help="Exige que splits.json exista y coincida con test antes de evaluar")
     return parser.parse_args()
 
 
@@ -122,9 +124,12 @@ def main() -> int:
                 failures.append(f"eval:{model} (sin {weights})")
                 continue
             cmd = [sys.executable, "ml/evaluation/metrics.py", "--model", model,
-                   "--weights", str(weights), "--reports-dir", str(run_reports_dir)]
+                   "--weights", str(weights), "--reports-dir", str(run_reports_dir),
+                   "--run-id", run_id]
             if args.data_root:
                 cmd += ["--data-root", str(args.data_root)]
+            if getattr(args, "require_manifest", False):
+                cmd.append("--require-manifest")
             return_code = run(cmd)
             if return_code != 0:
                 failures.append(f"eval:{model}")
@@ -156,7 +161,7 @@ def main() -> int:
         }
         out = run_reports_dir / "comparison.json"
         with out.open("x", encoding="utf-8") as fh:
-            json.dump(comparison, fh, indent=2)
+            json.dump(comparison, fh, indent=2, allow_nan=False)
         print(f"\nComparativa escrita en {out}")
         print(f"{'modelo':<16}{'acc':>8}{'macroF1':>9}{'tRecall':>9}{'ms/img':>9}{'paramsM':>9}")
         for model, row in comparison.items():

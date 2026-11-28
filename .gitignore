@@ -65,3 +65,9 @@ frontend/ios/Flutter/flutter_export_environment.sh
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Reportes de evaluacion por corrida (pesados y regenerables).
+# Se versionan comparison.json y *_metrics.json como evidencia citada;
+# los *_predictions.json se regeneran con ml/training/run_all.py.
+ml/evaluation/reports/runs/
+!ml/evaluation/reports/runs/.gitkeep

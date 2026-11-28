@@ -11,18 +11,14 @@ from PIL import Image
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
 
 DATASETS = {
-    "saeedi2023": {
-        "description": "Saeedi et al. 2023, 3264 imagenes, 4 clases",
-        "size_images": 3264,
-    },
     "nickparvar2024": {
-        "description": "Masoud Nickparvar, 7023 imagenes, 4 clases + subcategorias",
-        "size_images": 7023,
+        "description": "Masoud Nickparvar, 7200 imagenes, 4 clases + subcategorias",
+        "size_images": 7200,
     },
 }
 
 SUBTYPE_TO_CLASS = {
-    # Nombres canonicos (p. ej. saeedi2023 ya trae estas 4 carpetas): identidad.
+    # Nombres canonicos
     "glioma": "glioma",
     "meningioma": "meningioma",
     "pituitario": "pituitario",
