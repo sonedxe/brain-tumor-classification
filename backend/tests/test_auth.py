@@ -128,4 +128,64 @@ def test_openapi_documents_the_auth_contract(client):
 
     assert "/api/v1/auth/register" in paths
     assert "/api/v1/auth/login" in paths
+    assert "/api/v1/auth/refresh" in paths
+    assert "/api/v1/auth/logout" in paths
     assert "/api/v1/auth/me" in paths
+
+
+def test_refresh_rotates_and_issues_a_new_jwt(client):
+    tokens = _register(client).json()
+    old_refresh = tokens["refresh_token"]
+    assert old_refresh
+
+    response = client.post("/api/v1/auth/refresh", json={"refresh_token": old_refresh})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body["access_token"].split(".")) == 3
+    assert body["refresh_token"] != old_refresh
+    # El JWT nuevo sigue identificando al mismo usuario.
+    assert decode_token(body["access_token"])["email"] == "equipo@unmsm.edu.pe"
+
+
+def test_refresh_token_is_single_use(client):
+    old_refresh = _register(client).json()["refresh_token"]
+
+    first = client.post("/api/v1/auth/refresh", json={"refresh_token": old_refresh})
+    assert first.status_code == 200
+
+    # Rotación: el token anterior deja de servir.
+    second = client.post("/api/v1/auth/refresh", json={"refresh_token": old_refresh})
+    assert second.status_code == 401
+
+
+def test_refresh_with_invalid_token_fails(client):
+    response = client.post("/api/v1/auth/refresh", json={"refresh_token": "no-existe-ni-cumple"})
+
+    assert response.status_code == 401
+
+
+def test_logout_revokes_the_session(client):
+    refresh_token = _register(client).json()["refresh_token"]
+
+    response = client.post("/api/v1/auth/logout", json={"refresh_token": refresh_token})
+
+    assert response.status_code == 204
+
+    # Tras el logout, el refresh ya no sirve.
+    retry = client.post("/api/v1/auth/refresh", json={"refresh_token": refresh_token})
+    assert retry.status_code == 401
+
+
+def test_logout_is_idempotent(client):
+    refresh_token = _register(client).json()["refresh_token"]
+
+    assert client.post("/api/v1/auth/logout", json={"refresh_token": refresh_token}).status_code == 204
+    # Segunda vez: el token ya está revocado, pero no debe fallar.
+    assert client.post("/api/v1/auth/logout", json={"refresh_token": refresh_token}).status_code == 204
+
+
+def test_logout_with_unknown_token_is_still_204(client):
+    response = client.post("/api/v1/auth/logout", json={"refresh_token": "desconocido-12345"})
+
+    assert response.status_code == 204

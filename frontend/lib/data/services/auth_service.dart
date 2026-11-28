@@ -48,5 +48,26 @@ class AuthService {
   Future<Map<String, dynamic>> register(String name, String email, String password) =>
       _post('auth/register', {'name': name, 'email': email, 'password': password});
 
+  /// Rota el refresh token y devuelve una nueva respuesta de autenticación.
+  Future<Map<String, dynamic>> refresh(String refreshToken) =>
+      _post('auth/refresh', {'refresh_token': refreshToken});
+
+  /// Revoca la sesión en el backend. El backend responde 204 incluso si el
+  /// token ya no existe, así que solo se propaga el error de red/esquema.
+  Future<void> logout(String refreshToken) async {
+    final response = await _client
+        .post(_endpoint('auth/logout'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'refresh_token': refreshToken}))
+        .timeout(AppConfig.requestTimeout);
+    if (response.statusCode != 204) {
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      final detail = (decoded is Map && decoded['detail'] != null)
+          ? decoded['detail'].toString()
+          : 'Error ${response.statusCode}';
+      throw ApiException(detail, statusCode: response.statusCode);
+    }
+  }
+
   void dispose() => _client.close();
 }

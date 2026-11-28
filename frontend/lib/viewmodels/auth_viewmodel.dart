@@ -30,12 +30,14 @@ class AuthViewModel extends ChangeNotifier {
   final ConnectivityService _connectivity;
   String? _token;
   String? _userName;
+  String? _refreshToken;
   String? _error;
   bool _busy = false;
   bool _isRegisterMode = false;
   bool _offlineSession = false;
 
   String? get token => _token;
+  String? get refreshToken => _refreshToken;
 
   /// Token apto para el backend: las sesiones offline no tienen JWT real.
   String? get _bearer =>
@@ -56,6 +58,7 @@ class AuthViewModel extends ChangeNotifier {
     _token = token;
     ApiService.bearerToken = _bearer;
     _userName = await _store.readName();
+    _refreshToken = await _store.readRefreshToken();
     _offlineSession = token.startsWith('offline:');
     notifyListeners();
   }
@@ -90,12 +93,13 @@ class AuthViewModel extends ChangeNotifier {
           ? await _service.register(name ?? '', email, password)
           : await _service.login(email, password);
       _token = data['access_token'] as String?;
+      _refreshToken = data['refresh_token'] as String?;
       ApiService.bearerToken = _bearer;
       _userName = data['name'] as String? ?? email;
       _offlineSession = false;
       _isRegisterMode = false;
       if (_token != null) {
-        await _store.save(token: _token!, name: _userName ?? email);
+        await _store.save(token: _token!, name: _userName ?? email, refreshToken: _refreshToken);
       }
       // Si la cuenta se creó offline, al validarse online queda sincronizada.
       final account = await _db?.findAccount(email);
@@ -147,13 +151,51 @@ class AuthViewModel extends ChangeNotifier {
 
     ApiService.bearerToken = _bearer;
     _userName = account?.name ?? (name ?? email);
+    _refreshToken = null;
     _offlineSession = true;
     await _store.save(token: _token!, name: _userName ?? email);
     return true;
   }
 
+  /// Rota la sesión con el refresh token persistido. Devuelve false si no
+  /// hay refresh token (p. ej. sesión offline) o si el backend lo rechaza.
+  Future<bool> refreshSession() async {
+    final refreshToken = _refreshToken;
+    if (refreshToken == null || refreshToken.isEmpty) {
+      return false;
+    }
+    try {
+      final data = await _service.refresh(refreshToken);
+      _token = data['access_token'] as String?;
+      _refreshToken = data['refresh_token'] as String?;
+      ApiService.bearerToken = _bearer;
+      if (_token != null) {
+        await _store.save(
+          token: _token!,
+          name: _userName ?? '',
+          refreshToken: _refreshToken,
+        );
+      }
+      notifyListeners();
+      return _token != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> logout() async {
+    // Revoca la sesión en el backend (best-effort): aunque falle la red,
+    // la sesión local siempre se limpia para no dejar el token en el móvil.
+    final refreshToken = _refreshToken;
+    if (refreshToken != null && refreshToken.isNotEmpty && !_offlineSession) {
+      try {
+        await _service.logout(refreshToken);
+      } catch (_) {
+        // Se ignora: el logout local no debe bloquearse por la red.
+      }
+    }
     _token = null;
+    _refreshToken = null;
     ApiService.bearerToken = _bearer;
     _userName = null;
     _error = null;

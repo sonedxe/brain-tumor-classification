@@ -9,10 +9,16 @@ const _authPayload =
     '{"access_token":"a.b.c","token_type":"bearer","name":"Equipo UNMSM",'
     '"email":"equipo@unmsm.edu.pe","expires_in":604800,"mock":false}';
 
+const _authPayloadWithRefresh =
+    '{"access_token":"a.b.c","token_type":"bearer","name":"Equipo UNMSM",'
+    '"email":"equipo@unmsm.edu.pe","expires_in":604800,'
+    '"refresh_token":"r0.refresh.token","mock":false}';
+
 /// Almacenamiento en memoria: evita el canal de plataforma de SharedPreferences.
 class _MemoryStore implements SessionStore {
   String? token;
   String? name;
+  String? refreshToken;
 
   @override
   Future<String?> readToken() async => token;
@@ -21,15 +27,20 @@ class _MemoryStore implements SessionStore {
   Future<String?> readName() async => name;
 
   @override
-  Future<void> save({required String token, required String name}) async {
+  Future<String?> readRefreshToken() async => refreshToken;
+
+  @override
+  Future<void> save({required String token, required String name, String? refreshToken}) async {
     this.token = token;
     this.name = name;
+    this.refreshToken = refreshToken;
   }
 
   @override
   Future<void> clear() async {
     token = null;
     name = null;
+    refreshToken = null;
   }
 }
 
@@ -129,6 +140,71 @@ void main() {
       expect(viewModel.error, contains('Credenciales invalidas'));
       expect(viewModel.isLoggedIn, isFalse);
       expect(store.token, isNull);
+    });
+
+    test('login persiste el refresh token', () async {
+      final store = _MemoryStore();
+      final viewModel = _viewModelWith(
+        MockClient((_) async => http.Response(_authPayloadWithRefresh, 200)),
+        store,
+      );
+
+      final ok = await viewModel.submit(
+        email: 'equipo@unmsm.edu.pe',
+        password: 'secreto123',
+      );
+
+      expect(ok, isTrue);
+      expect(store.refreshToken, 'r0.refresh.token');
+      expect(viewModel.refreshToken, 'r0.refresh.token');
+    });
+
+    test('refreshSession rota los tokens y persiste', () async {
+      final store = _MemoryStore();
+      final viewModel = _viewModelWith(
+        MockClient((request) async {
+          if (request.url.path.endsWith('auth/refresh')) {
+            return http.Response(
+              '{"access_token":"n.e.w","token_type":"bearer","name":"Equipo UNMSM",'
+              '"email":"equipo@unmsm.edu.pe","expires_in":604800,'
+              '"refresh_token":"r1.refresh.token"}',
+              200,
+            );
+          }
+          return http.Response(_authPayloadWithRefresh, 200);
+        }),
+        store,
+      );
+      await viewModel.submit(email: 'equipo@unmsm.edu.pe', password: 'secreto123');
+
+      final ok = await viewModel.refreshSession();
+
+      expect(ok, isTrue);
+      expect(store.token, 'n.e.w');
+      expect(store.refreshToken, 'r1.refresh.token');
+    });
+
+    test('logout revoca la sesion en el backend y limpia local', () async {
+      final store = _MemoryStore();
+      String? revokedPath;
+      final viewModel = _viewModelWith(
+        MockClient((request) async {
+          if (request.url.path.endsWith('auth/logout')) {
+            revokedPath = request.url.path;
+            return http.Response('', 204);
+          }
+          return http.Response(_authPayloadWithRefresh, 200);
+        }),
+        store,
+      );
+      await viewModel.submit(email: 'equipo@unmsm.edu.pe', password: 'secreto123');
+
+      await viewModel.logout();
+
+      expect(revokedPath, contains('auth/logout'));
+      expect(viewModel.isLoggedIn, isFalse);
+      expect(store.token, isNull);
+      expect(store.refreshToken, isNull);
     });
   });
 }

@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _MemoryStore implements SessionStore {
   String? token;
   String? name;
+  String? refreshToken;
 
   @override
   Future<String?> readToken() async => token;
@@ -25,15 +26,20 @@ class _MemoryStore implements SessionStore {
   Future<String?> readName() async => name;
 
   @override
-  Future<void> save({required String token, required String name}) async {
+  Future<String?> readRefreshToken() async => refreshToken;
+
+  @override
+  Future<void> save({required String token, required String name, String? refreshToken}) async {
     this.token = token;
     this.name = name;
+    this.refreshToken = refreshToken;
   }
 
   @override
   Future<void> clear() async {
     token = null;
     name = null;
+    refreshToken = null;
   }
 }
 

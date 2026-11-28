@@ -45,8 +45,9 @@ class Settings(BaseSettings):
     media_root: Path = BACKEND_DIR / "media"
     static_url: str = "/static"
 
-    # Autenticacion (camino opcional). En produccion define JWT_SECRET propio.
-    jwt_secret: str = "dev-insecure-change-me"
+    # Autenticacion (camino opcional). En produccion define JWT_SECRET propio
+    # de al menos 32 caracteres (HS256 lo exige para no degradar la firma).
+    jwt_secret: str = "dev-insecure-change-me-usa-32-caracteres-minimo"
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 60 * 24 * 7  # 7 dias
     jwt_refresh_token_expire_days: int = 30
