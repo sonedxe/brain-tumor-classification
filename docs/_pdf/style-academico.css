@@ -1,0 +1,386 @@
+/* Estilo de impresión para los documentos de arquitectura y pruebas.
+   Compatible con WeasyPrint 70+. */
+
+@page {
+  size: A4;
+  margin: 22mm 18mm 20mm 18mm;
+
+  @top-left {
+    content: "Brain Tumor Classification — Documentación";
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #6b7280;
+  }
+
+  @top-right {
+    content: string(chapter);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #6b7280;
+  }
+
+  @bottom-left {
+    content: "Documento académico — UNMSM";
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #9ca3af;
+  }
+
+  @bottom-right {
+    content: "Página " counter(page) " de " counter(pages);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #6b7280;
+  }
+}
+
+@page cover {
+  size: A4;
+  margin: 0;
+
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+html {
+  font-size: 11pt;
+  line-height: 1.5;
+  color: #1a1a1a;
+}
+
+body {
+  margin: 0;
+  font-family: "Calibri", "Helvetica Neue", "Arial", "Liberation Sans", sans-serif;
+  text-align: justify;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Calibri", "Helvetica Neue", "Arial", sans-serif;
+  color: #000000;
+  line-height: 1.25;
+  break-after: avoid;
+}
+
+h1 {
+  font-size: 16pt;
+  text-align: left;
+  margin: 0 0 6mm 0;
+  padding-bottom: 2mm;
+  border-bottom: 1pt solid #000000;
+  break-before: page;
+  string-set: chapter content();
+}
+
+h1:first-of-type {
+  break-before: auto;
+}
+
+h2 {
+  font-size: 13pt;
+  margin: 7mm 0 2.5mm 0;
+  color: #000000;
+}
+
+h3 {
+  font-size: 12pt;
+  margin: 5mm 0 2mm 0;
+  color: #000000;
+}
+
+h4 {
+  font-size: 11pt;
+  margin: 4mm 0 1.5mm 0;
+  color: #222222;
+}
+
+p {
+  margin: 0 0 2.6mm 0;
+  orphans: 3;
+  widows: 3;
+}
+
+ul, ol {
+  margin: 0 0 3mm 0;
+  padding-left: 5.5mm;
+}
+
+li {
+  margin-bottom: 1.2mm;
+}
+
+a {
+  color: #0f4c81;
+  text-decoration: none;
+}
+
+strong {
+  color: #0b2545;
+}
+
+blockquote {
+  margin: 3mm 0;
+  padding: 3mm 4mm;
+  background: #eef6fb;
+  border-left: 3pt solid #0f4c81;
+  color: #243b53;
+  font-size: 9.5pt;
+  break-inside: avoid;
+}
+
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+code {
+  font-family: "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", monospace;
+  font-size: 8.4pt;
+  background: #f1f5f9;
+  padding: 0.2mm 1mm;
+  border-radius: 1.5mm;
+  color: #0b2545;
+}
+
+pre {
+  margin: 3mm 0;
+  padding: 3mm 3.5mm;
+  background: #f8fafc;
+  border: 0.5pt solid #dbe4ee;
+  border-left: 3pt solid #0f4c81;
+  border-radius: 1.5mm;
+  font-family: "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", monospace;
+  font-size: 7.5pt;
+  line-height: 1.32;
+  white-space: pre-wrap;
+  hyphens: none;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+  hyphens: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3mm 0 4mm 0;
+  font-size: 8.0pt;
+  line-height: 1.3;
+  break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+th {
+  background: #d9d9d9;
+  color: #000000;
+  font-weight: 700;
+  text-align: left;
+  padding: 1.8mm 2.2mm;
+  border: 0.5pt solid #808080;
+  vertical-align: top;
+}
+
+td {
+  padding: 1.8mm 2.2mm;
+  border: 0.5pt solid #808080;
+  vertical-align: top;
+}
+
+th, td {
+  hyphens: manual;
+  overflow-wrap: anywhere;
+}
+
+table th:first-child,
+table td:first-child {
+  white-space: nowrap;
+}
+
+/* Listas de verificación: evitar casillas gigantes de formulario */
+ul.task-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+ul.task-list li {
+  padding-left: 6mm;
+  text-indent: -6mm;
+  margin-bottom: 1.4mm;
+}
+
+ul.task-list li input[type="checkbox"] {
+  display: none;
+}
+
+ul.task-list li::before {
+  content: "□";
+  color: #0f4c81;
+  font-weight: 700;
+  margin-right: 2.5mm;
+}
+
+tbody tr:nth-child(even) td {
+  background: #f5f8fb;
+}
+
+hr {
+  border: none;
+  border-top: 0.7pt solid #d7e0ea;
+  margin: 6mm 0;
+}
+
+/* Portada academica UNMSM (blanca, centrada, estilo Word) */
+.cover {
+  page: cover;
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  padding: 28mm 22mm 22mm 22mm;
+  color: #000000;
+  background: #ffffff;
+  text-align: center;
+  break-after: page;
+}
+
+.cover-academic .uni {
+  font-size: 12pt;
+  font-weight: 700;
+  margin: 0 0 1.5mm 0;
+  letter-spacing: 0.2pt;
+}
+
+.cover-academic .gap {
+  height: 12mm;
+}
+
+.cover-academic h1 {
+  font-size: 22pt;
+  line-height: 1.15;
+  color: #000000;
+  border: none;
+  padding: 0;
+  margin: 0 0 6mm 0;
+  text-align: center;
+  break-before: avoid;
+  string-set: none;
+}
+
+.cover-academic .subtitle {
+  font-size: 13pt;
+  line-height: 1.35;
+  color: #000000;
+  margin: 0 0 3mm 0;
+  text-align: center;
+}
+
+.cover-academic .sub2 {
+  font-size: 11pt;
+  color: #333333;
+  margin: 0;
+  text-align: center;
+}
+
+.cover-academic .group {
+  font-size: 12pt;
+  font-weight: 700;
+  margin: 0 0 4mm 0;
+  text-align: center;
+}
+
+.cover-academic .label {
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 3mm 0 1mm 0;
+  text-align: center;
+}
+
+.cover-academic .label .normal {
+  font-weight: 400;
+}
+
+.cover-academic .names {
+  font-size: 11pt;
+  margin: 0;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.cover-academic .place {
+  font-size: 11pt;
+  margin: 0 0 1mm 0;
+  text-align: center;
+}
+
+/* Tabla de contenido */
+#TOC {
+  break-after: page;
+  font-size: 9.6pt;
+}
+
+#TOC h2 {
+  font-size: 18pt;
+  color: #0b2545;
+  margin-top: 0;
+  border-bottom: 1.2pt solid #0f4c81;
+  padding-bottom: 2.5mm;
+}
+
+#TOC ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 3mm 0;
+}
+
+#TOC ul ul {
+  padding-left: 5mm;
+  font-size: 8.9pt;
+  color: #475569;
+}
+
+#TOC li {
+  margin: 1.1mm 0;
+  border-bottom: 0.3pt dotted #cbd5e1;
+  padding-bottom: 1mm;
+}
+
+#TOC a {
+  color: #1f2933;
+}
+
+#TOC a::after {
+  content: target-counter(attr(href), page);
+  float: right;
+  color: #64748b;
+  font-size: 8.6pt;
+}
+
+#TOC ul ul a::after {
+  font-size: 8.2pt;
+}
+
+/* Evitar que los títulos queden solos al final de una página */
+h1 + h2, h2 + h3, h3 + h4 {
+  break-before: avoid;
+}
+
+/* Ajustes para tablas muy anchas */
+table code {
+  font-size: 7.6pt;
+}
+
+/* Impresión de colores */
+body {
+  hyphens: manual;
+}

@@ -38,8 +38,9 @@ build() {
   local doc="$1"
   local title="$2"
   local cover="$3"
+  local css="${4:-style.css}"
 
-  echo "→ $doc.md"
+  echo "→ $doc.md ($css)"
   pandoc "$ROOT/docs/$doc.md" \
     -f gfm \
     -t html5 \
@@ -49,7 +50,7 @@ build() {
     --metadata pagetitle="$title" \
     --metadata lang=es-ES \
     --metadata toc-title="Contenido" \
-    --css=style.css \
+    --css="$css" \
     --include-before-body="$OUT/$cover" \
     -o "$OUT/$doc.html"
 
@@ -62,7 +63,8 @@ build "arquitectura-cloud" \
   "cover-arquitectura-cloud.html"
 
 build "pruebas-software" \
-  "Plan y documento de pruebas de software — Clasificación de tumores cerebrales" \
-  "cover-pruebas-software.html"
+  "Informe de pruebas de software — Clasificación de tumores cerebrales" \
+  "cover-pruebas-software.html" \
+  "style-academico.css"
 
 echo "Listo."
