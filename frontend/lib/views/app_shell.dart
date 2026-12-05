@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../data/services/connectivity_service.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../viewmodels/history_viewmodel.dart';
+import '../viewmodels/stats_viewmodel.dart';
+import '../viewmodels/system_status_viewmodel.dart';
 import 'auth_view.dart';
 import 'history_view.dart';
 import 'home_view.dart';
@@ -121,7 +124,19 @@ class _AppShellState extends State<AppShell> {
         ),
         child: NavigationBar(
           selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          onDestinationSelected: (i) {
+            setState(() => _index = i);
+            // Refresca solo la pestana que se abre: el IndexedStack mantiene
+            // vivos los ViewModels y, sin esto, historial/panel/diagnostico
+            // mostrarian datos de antes de la ultima clasificacion o deploy.
+            if (i == 1) {
+              context.read<HistoryViewModel>().load();
+            } else if (i == 2) {
+              context.read<StatsViewModel>().load();
+            } else if (i == 3) {
+              context.read<SystemStatusViewModel>().load();
+            }
+          },
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.biotech_outlined),
