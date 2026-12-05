@@ -54,10 +54,21 @@ def parse_args() -> argparse.Namespace:
 
 
 def consolidate(src: Path, dest: Path) -> None:
-    """Une los pesos externos (.data) en un unico archivo ONNX."""
+    """Une los pesos externos (.data) en un unico archivo ONNX.
+
+    El runtime Android del plugin `onnxruntime` acepta como maximo IR v9.
+    PyTorch reciente exporta IR v10 aunque el opset sea 17; se rebaja la
+    version para que el APK pueda cargar el modelo sin tocar los ops.
+    """
     import onnx
 
     model_proto = onnx.load(str(src))
+    if model_proto.ir_version > 9:
+        print(
+            f"Rebajando IR version {model_proto.ir_version} -> 9 "
+            "para compatibilidad con ONNX Runtime Android"
+        )
+        model_proto.ir_version = 9
     dest.parent.mkdir(parents=True, exist_ok=True)
     onnx.save(model_proto, str(dest), save_as_external_data=False)
 
