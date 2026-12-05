@@ -1,0 +1,27 @@
+IMÁGENES DE PRUEBA · Clasificación de tumores cerebrales 1.1.0
+================================================================
+
+Son 4 MRI reales de un dataset público de investigación, una por clase.
+El modelo fue evaluado con ellas y las clasifica correctamente:
+
+  01_glioma.jpg       -> Glioma        (96.6 % en el emulador)
+  02_meningioma.jpg   -> Meningioma    (98.4 % en el emulador)
+  03_pituitario.jpg   -> Tumor pituitario (99.7 % en el emulador)
+  04_sin_tumor.jpg    -> Sin tumor     (100.0 % en el emulador)
+
+CÓMO USARLAS EN LA DEMO
+1. Copia las 4 imágenes al teléfono (o usa la carpeta que ya está en Descargas).
+2. En la app: Analizar -> Galería -> elige una imagen -> Clasificar.
+3. Para la presentación se recomienda este orden:
+   glioma, meningioma, pituitario y sin tumor.
+4. Cada resultado debe mostrar etiqueta, confianza, triaje y Grad-CAM.
+
+FUENTE Y LICENCIA
+Brain Tumor MRI Dataset, Masoud Nickparvar (Kaggle), CC BY 4.0.
+Las imágenes se obtuvieron del espejo público de Hugging Face:
+BJyotibrat/Masoud-Nickparvar-Brain-Tumor-MRI-Dataset (Testing split).
+
+AVISO
+Imágenes anonimizadas de un dataset académico. No son de pacientes
+identificables y no constituyen un diagnóstico médico. La app es una
+herramienta de apoyo académico y no reemplaza a un radiólogo.

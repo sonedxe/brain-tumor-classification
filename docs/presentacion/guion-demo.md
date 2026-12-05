@@ -13,6 +13,30 @@ versión está en `~/Downloads/BrainTumorClassification-1.1.0/`.
 3. Ten a mano una MRI de prueba en la galería del teléfono.
 4. Si el proyector falla, usa las capturas de `docs/presentacion/capturas/`.
 
+## Imágenes de prueba listas (verificadas en emulador)
+
+Carpeta para llevar al teléfono:
+
+```text
+~/Downloads/BrainTumorClassification-1.1.0/imagenes-de-prueba/
+```
+
+Copia versionada en [`imagenes-de-prueba/`](imagenes-de-prueba/). Las cuatro
+fueron probadas en el emulador con el APK final:
+
+| Archivo | Resultado esperado | Confianza |
+| --- | --- | --- |
+| `01_glioma.jpg` | Glioma | 96.6 % |
+| `02_meningioma.jpg` | Meningioma | 98.4 % |
+| `03_pituitario.jpg` | Tumor pituitario | 99.7 % |
+| `04_sin_tumor.jpg` | Sin tumor | 100.0 % |
+
+Las capturas de esos cuatro resultados están en
+[`capturas/06-resultado-glioma.png`](capturas/06-resultado-glioma.png),
+`07-resultado-meningioma.png`, `08-resultado-pituitario.png` y
+`09-resultado-sin-tumor.png`. Fuente: Brain Tumor MRI Dataset (Nickparvar),
+CC BY 4.0; ver el `LEEME-IMAGENES-PRUEBA.txt` de la carpeta.
+
 ## Guion
 
 ### 1. Apertura (30 s)
