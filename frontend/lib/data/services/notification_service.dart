@@ -142,7 +142,8 @@ class NotificationService {
       }
       await init();
       final percent = prediction.confidencePercent.toStringAsFixed(1);
-      final needsReview = clinicalAlertFor(prediction) != null;
+      final needsReview =
+          !prediction.isConclusive || clinicalAlertFor(prediction) != null;
       await _plugin.show(
         _resultId,
         'Análisis completado',

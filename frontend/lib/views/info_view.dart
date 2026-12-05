@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
+import '../viewmodels/system_status_viewmodel.dart';
 import '../widgets/section_header.dart';
+import '../widgets/system_status_card.dart';
 
 /// Informacion educativa (RF-06). Contenido estatico, sin backend.
 class InfoView extends StatelessWidget {
@@ -63,6 +66,17 @@ class InfoView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         const _ResponsibleNote(),
+        const SizedBox(height: AppSpacing.xl),
+        const SectionHeader(
+          icon: Icons.cloud_done_outlined,
+          title: 'Diagnóstico del despliegue',
+          subtitle: 'Comprueba la versión y el estado del backend en Render',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Consumer<SystemStatusViewModel>(
+          builder: (context, viewModel, _) =>
+              SystemStatusCard(viewModel: viewModel),
+        ),
       ],
     );
   }
@@ -86,55 +100,42 @@ class _InfoCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(width: 5, color: color),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                      ),
-                      child: Icon(icon, color: color, size: 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    body,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.45,
+                      color: AppTheme.onSurface,
                     ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: color,
-                                ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            body,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              height: 1.45,
-                              color: AppTheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

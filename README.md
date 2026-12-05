@@ -10,6 +10,20 @@ con evaluación de interpretabilidad mediante **Grad-CAM**.
 > Aviso: esta herramienta es de apoyo académico y **no constituye un dispositivo
 > médico ni sustituye el criterio de un radiólogo**.
 
+## Novedades 1.1.0
+
+- **Comparador Grad-CAM interactivo:** MRI original vs. mapa de calor con una
+  línea arrastrable, para explicar la interpretabilidad en la demo.
+- **Diagnóstico del despliegue en la app:** versión de la API, commit, entorno,
+  modelo, base de datos, uptime y latencia desde `GET /api/v1/health`.
+- **Health versionado:** `/health` y `/version` exponen la versión y el build;
+  además viajan en las cabeceras `X-App-Version` y `X-Git-Commit`.
+- **Historial y panel más útiles:** resumen de actividad, tarjetas tocables,
+  dona de distribución por clase y confianza media.
+- **Identidad visual:** icono propio, splash de marca y contrastes AA.
+- **Producción:** firma release opcional, Dockerfile con el modelo incluido,
+  sync offline más robusta y APK por ABI.
+
 ## Arquitectura
 
 ```
@@ -79,13 +93,42 @@ field: file
 }
 ```
 
-Otros endpoints: `GET /api/v1/health` (verifica que el modelo esté cargado),
+Otros endpoints: `GET /api/v1/health` (verifica que el modelo esté cargado y
+expone versión, commit y estado de la base de datos), `GET /api/v1/version`
+(versión del despliegue aunque el modelo aún esté cargando),
 `GET /api/v1/history` (historial de predicciones),
 `GET /api/v1/predictions/{id}` (detalle con las cuatro probabilidades),
 `POST /api/v1/predictions/{id}/feedback` (revisión humana del resultado),
 `GET /api/v1/models` (los cinco modelos registrados, con sus métricas),
 `GET /api/v1/classes` (catálogo de clases) y
 `GET /api/v1/stats/summary` (conteo por clase y latencia media).
+
+El health de la versión 1.1.0 responde así (los campos históricos se
+conservan para clientes anteriores):
+
+```json
+{
+  "status": "ok",
+  "service": "Brain Tumor Classification API",
+  "version": "1.1.0",
+  "model_ready": true,
+  "model_version": "mobilenetv3-v1",
+  "model_architecture": "mobilenetv3",
+  "classes": ["glioma", "meningioma", "pituitario", "no_tumor"],
+  "database": "ok",
+  "build": {
+    "git_commit": "d6f5fde",
+    "git_branch": "main",
+    "environment": "production",
+    "started_at": "2026-12-04T22:00:00+00:00",
+    "uptime_seconds": 42.1,
+    "python_version": "3.12.13"
+  }
+}
+```
+
+La versión también se envía en las cabeceras `X-App-Version` y
+`X-Git-Commit`, útiles para un smoke test del despliegue.
 
 La cuenta es opcional y usa **JWT real con sesiones revocables**:
 `POST /api/v1/auth/register`, `POST /api/v1/auth/login` (devuelven
@@ -193,23 +236,38 @@ para ver la sincronización.
 
 ## Generar el APK
 
+Requisitos: Flutter 3.41.6, Java 17 y Android SDK.
+
 ```bash
 cd frontend
+flutter pub get
+flutter analyze
+flutter test
+
 # Universal (un solo archivo para cualquier dispositivo)
-flutter build apk --release
+flutter build apk --release \
+  --dart-define=API_BASE_URL=https://brain-tumor-classification-33z3.onrender.com/api/v1 \
+  --dart-define=APP_VERSION=1.1.0 \
+  --dart-define=APP_BUILD=2
 
 # Variantes por ABI (instalación más liviana)
-flutter build apk --release --split-per-abi
+flutter build apk --release --split-per-abi \
+  --dart-define=API_BASE_URL=https://brain-tumor-classification-33z3.onrender.com/api/v1 \
+  --dart-define=APP_VERSION=1.1.0 \
+  --dart-define=APP_BUILD=2
 ```
 
 Salida en `frontend/build/app/outputs/flutter-apk/`:
 `app-release.apk` (universal) y `app-arm64-v8a-release.apk` (recomendado para
-dispositivos modernos). Para apuntar a un backend desplegado:
+dispositivos modernos). Para apuntar a otro backend, cambia `API_BASE_URL`.
 
-```bash
-flutter build apk --release \
-  --dart-define=API_BASE_URL=https://<tu-backend>.onrender.com/api/v1
-```
+La firma release usa `frontend/android/key.properties` + su keystore local si
+existen (ambos ignorados por Git). Sin ellos, el build cae a firma debug para
+no bloquear la demo. Para CI, configura los secretos
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`,
+`ANDROID_KEY_PASSWORD` y `ANDROID_KEY_ALIAS`; el workflow los decodifica antes
+de compilar. El runbook completo está en
+[`docs/despliegue-final.md`](docs/despliegue-final.md).
 
 ## Descargar el APK oficial
 

@@ -46,7 +46,8 @@ class AnalyzingCard extends StatelessWidget {
                   ? 'Sin conexión: clasificando con el modelo local. '
                       'No cierres la app.'
                   : 'Enviando la MRI, clasificando y generando el mapa '
-                      'Grad-CAM. Puede tardar unos segundos.',
+                      'Grad-CAM. El primer análisis puede tardar hasta 30 s '
+                      'por el arranque del plan gratuito de Render.',
               style: const TextStyle(
                 color: AppTheme.muted,
                 fontSize: 12.5,

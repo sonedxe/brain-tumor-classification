@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/formatting.dart';
 import '../core/theme.dart';
+import '../data/models/stats_summary.dart';
 import '../viewmodels/stats_viewmodel.dart';
 import '../widgets/app_states.dart';
 import '../widgets/section_header.dart';
@@ -89,7 +92,9 @@ class _StatsBody extends StatelessWidget {
               label: 'Latencia media',
               value: summary.avgInferenceMs == null
                   ? '—'
-                  : '${summary.avgInferenceMs!.toStringAsFixed(1)} ms',
+                  : summary.avgInferenceMs! >= 1000
+                      ? '${(summary.avgInferenceMs! / 1000).toStringAsFixed(1)} s'
+                      : '${summary.avgInferenceMs!.toStringAsFixed(1)} ms',
             ),
             _Kpi(
               icon: Icons.verified_outlined,
@@ -122,16 +127,38 @@ class _StatsBody extends StatelessWidget {
                   style: TextStyle(color: AppTheme.muted),
                 )
               : Column(
-                  children: summary.byClass
-                      .map(
-                        (stat) => _ClassBar(
-                          code: stat.code,
-                          count: stat.count,
-                          maxCount: maxCount,
-                          avgConfidence: stat.avgConfidence,
+                  children: [
+                    Row(
+                      children: [
+                        _ClassDonut(
+                          stats: summary.byClass,
+                          total: summary.totalPredictions,
                         ),
-                      )
-                      .toList(),
+                        const SizedBox(width: AppSpacing.lg),
+                        Expanded(
+                          child: Column(
+                            children: summary.byClass
+                                .map(
+                                  (stat) => _LegendRow(
+                                    stat: stat,
+                                    total: summary.totalPredictions,
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: AppSpacing.xl),
+                    ...summary.byClass.map(
+                      (stat) => _ClassBar(
+                        code: stat.code,
+                        count: stat.count,
+                        maxCount: maxCount,
+                        avgConfidence: stat.avgConfidence,
+                      ),
+                    ),
+                  ],
                 ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -141,6 +168,127 @@ class _StatsBody extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
       ],
+    );
+  }
+}
+
+class _ClassDonut extends StatelessWidget {
+  const _ClassDonut({required this.stats, required this.total});
+
+  final List<ClassStat> stats;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 112,
+      height: 112,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CustomPaint(
+            size: const Size.square(112),
+            painter: _DonutPainter(stats: stats, total: total),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$total',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                ),
+              ),
+              const Text(
+                'total',
+                style: TextStyle(fontSize: 10.5, color: AppTheme.muted),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DonutPainter extends CustomPainter {
+  const _DonutPainter({required this.stats, required this.total});
+
+  final List<ClassStat> stats;
+  final int total;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.width * 0.13;
+    final center = size.center(Offset.zero);
+    final radius = (size.width - stroke) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+
+    if (total <= 0) {
+      paint.color = AppTheme.border;
+      canvas.drawCircle(center, radius, paint);
+      return;
+    }
+
+    var start = -math.pi / 2;
+    const gap = 0.04;
+    for (final stat in stats) {
+      final sweep = (stat.count / total) * math.pi * 2;
+      if (sweep <= 0) continue;
+      paint.color = AppTheme.classColor(stat.code);
+      if (sweep > gap * 2) {
+        canvas.drawArc(rect, start + gap / 2, sweep - gap, false, paint);
+      } else {
+        canvas.drawArc(rect, start, sweep, false, paint);
+      }
+      start += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DonutPainter oldDelegate) =>
+      oldDelegate.total != total || oldDelegate.stats != stats;
+}
+
+class _LegendRow extends StatelessWidget {
+  const _LegendRow({required this.stat, required this.total});
+
+  final ClassStat stat;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppTheme.classColor(stat.code);
+    final percent = total <= 0 ? 0.0 : stat.count / total * 100;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Container(
+            width: 9,
+            height: 9,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              className(stat.code),
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ),
+          Text(
+            '${stat.count} · ${percent.toStringAsFixed(0)}%',
+            style: const TextStyle(fontSize: 11, color: AppTheme.muted),
+          ),
+        ],
+      ),
     );
   }
 }

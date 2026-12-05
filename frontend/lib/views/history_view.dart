@@ -94,6 +94,8 @@ class _HistoryBodyState extends State<_HistoryBody> {
           subtitle: 'Busca, filtra por lesión y exporta el informe PDF',
         ),
         const SizedBox(height: AppSpacing.md),
+        _HistorySummary(viewModel: viewModel),
+        const SizedBox(height: AppSpacing.md),
         TextField(
           controller: _search,
           onChanged: viewModel.setQuery,
@@ -115,9 +117,10 @@ class _HistoryBodyState extends State<_HistoryBody> {
         ),
         const SizedBox(height: AppSpacing.md),
         SizedBox(
-          height: 40,
+          height: 44,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(right: AppSpacing.lg),
             itemCount: _filters.length,
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
             itemBuilder: (context, index) {
@@ -170,6 +173,131 @@ class _HistoryBodyState extends State<_HistoryBody> {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _HistorySummary extends StatelessWidget {
+  const _HistorySummary({required this.viewModel});
+
+  final HistoryViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final average = viewModel.averageConfidence;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppTheme.soft, AppTheme.surface],
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _SummaryStat(
+                  icon: Icons.biotech_outlined,
+                  label: 'Análisis',
+                  value: '${viewModel.entries.length}',
+                  color: AppTheme.primary,
+                ),
+              ),
+              _Divider(),
+              Expanded(
+                child: _SummaryStat(
+                  icon: Icons.warning_amber_rounded,
+                  label: 'Con hallazgo',
+                  value: '${viewModel.tumorCount}',
+                  color: AppTheme.error,
+                ),
+              ),
+              _Divider(),
+              Expanded(
+                child: _SummaryStat(
+                  icon: Icons.cloud_upload_outlined,
+                  label: 'Pendientes',
+                  value: '${viewModel.pendingCount}',
+                  color: AppTheme.warning,
+                ),
+              ),
+            ],
+          ),
+          if (average != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.insights_outlined,
+                    size: 14, color: AppTheme.muted),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  'Confianza media ${(average * 100).toStringAsFixed(1)} %',
+                  style: const TextStyle(
+                    color: AppTheme.muted,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryStat extends StatelessWidget {
+  const _SummaryStat({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, size: 19, color: color),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+            color: color,
+            height: 1.1,
+          ),
+        ),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppTheme.muted, fontSize: 10.5),
+        ),
+      ],
+    );
+  }
+}
+
+class _Divider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 38,
+      color: AppTheme.border,
     );
   }
 }
@@ -261,128 +389,141 @@ class _HistoryTile extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Thumbnail(url: thumbnail, color: color, isTumor: entry.isTumor),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.xs + 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.12),
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.pill),
-                            ),
-                            child: Text(
-                              className(entry.label),
-                              style: TextStyle(
-                                color: color,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openDetail(context),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Thumbnail(
+                    url: thumbnail,
+                    color: color,
+                    isTumor: entry.isTumor,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: AppSpacing.xs + 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.12),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.pill),
+                              ),
+                              child: Text(
+                                className(entry.label),
+                                style: TextStyle(
+                                  color: color,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
-                          ),
-                          if (entry.pendingSync) const _PendingBadge(),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        children: [
-                          Icon(level.icon, size: 16, color: level.color),
-                          const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            '${entry.confidencePercent.toStringAsFixed(1)} %',
-                            style: TextStyle(
-                              color: level.color,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Flexible(
-                            child: Text(
-                              level.label,
-                              overflow: TextOverflow.ellipsis,
+                            if (entry.pendingSync) const _PendingBadge(),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Row(
+                          children: [
+                            Icon(level.icon, size: 16, color: level.color),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              '${entry.confidencePercent.toStringAsFixed(1)} %',
                               style: TextStyle(
                                 color: level.color,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.schedule,
-                            size: 13,
-                            color: AppTheme.muted,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Flexible(
-                            child: Text(
-                              formatTimestamp(entry.createdAt),
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppTheme.muted,
-                                fontSize: 12,
+                            const SizedBox(width: AppSpacing.sm),
+                            Flexible(
+                              child: Text(
+                                level.label,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: level.color,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        entry.modelVersion,
-                        style: const TextStyle(
-                          color: AppTheme.muted,
-                          fontSize: 11.5,
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (entry.pendingSync)
-              const Text(
-                'Se podrá ver el detalle y exportar el PDF al sincronizar.',
-                style: TextStyle(color: AppTheme.muted, fontSize: 12),
-              )
-            else
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _openDetail(context),
-                      icon: const Icon(Icons.visibility_outlined, size: 18),
-                      label: const Text('Ver detalle'),
+                        const SizedBox(height: AppSpacing.xs),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.schedule,
+                              size: 13,
+                              color: AppTheme.muted,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Flexible(
+                              child: Text(
+                                formatTimestamp(entry.createdAt),
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppTheme.muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          entry.modelVersion,
+                          style: const TextStyle(
+                            color: AppTheme.muted,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  ExportPdfButton(predictionId: entry.id, compact: true),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: AppTheme.muted,
+                    size: 20,
+                  ),
                 ],
               ),
-          ],
+              const SizedBox(height: AppSpacing.md),
+              if (entry.pendingSync)
+                const Text(
+                  'Se podrá ver el detalle y exportar el PDF al sincronizar.',
+                  style: TextStyle(color: AppTheme.muted, fontSize: 12),
+                )
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _openDetail(context),
+                        icon: const Icon(Icons.visibility_outlined, size: 18),
+                        label: const Text('Ver detalle'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    ExportPdfButton(predictionId: entry.id, compact: true),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

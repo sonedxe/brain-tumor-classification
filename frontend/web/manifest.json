@@ -1,11 +1,11 @@
 {
-    "name": "brain_tumor_classification",
-    "short_name": "brain_tumor_classification",
+    "name": "Clasificación de tumores cerebrales",
+    "short_name": "NeuroScan",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Clasificacion de tumores cerebrales en imagenes de MRI",
+    "background_color": "#0A3560",
+    "theme_color": "#0F4C81",
+    "description": "Clasificación asistida de tumores cerebrales en imágenes de MRI",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

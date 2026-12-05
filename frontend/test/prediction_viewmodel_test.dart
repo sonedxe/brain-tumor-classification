@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:brain_tumor_classification/data/models/prediction_model.dart';
@@ -207,6 +208,27 @@ void main() {
 
       expect(viewModel.status, PredictionStatus.idle);
       expect(viewModel.prediction, isNull);
+    });
+
+    test('descarta una respuesta que llega despues de clear', () async {
+      final completer = Completer<http.Response>();
+      final viewModel = _viewModelWith(MockClient((_) => completer.future));
+      viewModel.selectImage(_tempImage());
+
+      final pending = viewModel.classify();
+      viewModel.clear();
+      completer.complete(
+        http.Response(
+          '{"label":"glioma","confidence":0.9,'
+          '"probabilities":{},"model_version":"v1","inference_ms":1.0}',
+          201,
+        ),
+      );
+      await pending;
+
+      expect(viewModel.status, PredictionStatus.idle);
+      expect(viewModel.prediction, isNull);
+      expect(viewModel.selectedImage, isNull);
     });
   });
 }

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../../core/config.dart';
+import '../models/health_status.dart';
 import '../models/history_entry.dart';
 import '../models/prediction_detail.dart';
 import '../models/prediction_model.dart';
@@ -111,6 +112,40 @@ class ApiService {
       return false;
     } on TimeoutException {
       return false;
+    }
+  }
+
+  /// `GET /health` — version, build y estado del modelo.
+  ///
+  /// Un 503 sigue siendo una respuesta valida: significa que el servicio esta
+  /// arriba pero el modelo aun no esta listo. Se parsea el cuerpo igual para
+  /// poder mostrar el diagnostico real en la app.
+  Future<HealthStatus> fetchHealth() async {
+    try {
+      final response = await _client
+          .get(_endpoint('health'))
+          .timeout(AppConfig.requestTimeout);
+      if (response.statusCode == 200 || response.statusCode == 503) {
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is Map<String, dynamic>) {
+          return HealthStatus.fromJson(decoded);
+        }
+        throw const ApiException('El health no devolvio un objeto JSON');
+      }
+      throw ApiException(
+        _extractDetail(response) ?? 'Error ${response.statusCode}',
+        statusCode: response.statusCode,
+      );
+    } on http.ClientException {
+      throw const ApiException(
+        'No hay conexion con el servidor. Verifica tu red e intenta de nuevo.',
+        isNetwork: true,
+      );
+    } on TimeoutException {
+      throw const ApiException(
+        'El servidor tardo demasiado en responder',
+        isNetwork: true,
+      );
     }
   }
 

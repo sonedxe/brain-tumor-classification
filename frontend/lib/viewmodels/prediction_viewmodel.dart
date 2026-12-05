@@ -42,6 +42,7 @@ class PredictionViewModel extends ChangeNotifier {
   XFile? _selectedImage;
   String? _errorMessage;
   bool _usedOffline = false;
+  int _requestToken = 0;
 
   PredictionStatus get status => _status;
   PredictionModel? get prediction => _prediction;
@@ -63,6 +64,7 @@ class PredictionViewModel extends ChangeNotifier {
   }
 
   void selectImage(XFile file) {
+    _requestToken++;
     _selectedImage = file;
     _prediction = null;
     _errorMessage = null;
@@ -110,50 +112,83 @@ class PredictionViewModel extends ChangeNotifier {
       return;
     }
 
+    final token = ++_requestToken;
     _status = PredictionStatus.loading;
     _errorMessage = null;
     notifyListeners();
 
     if (_connectivity.isOffline) {
-      await _classifyOffline(image);
+      await _classifyOffline(image, token);
       return;
     }
 
     try {
-      _prediction = await _repository.classify(image);
+      final prediction = await _repository.classify(image);
+      if (token != _requestToken) {
+        return;
+      }
+      _prediction = prediction;
       _usedOffline = false;
       _status = PredictionStatus.success;
       _notifyCompleted();
     } on ApiException catch (error) {
-      if (error.isNetwork && _offlineService != null) {
-        await _classifyOffline(image);
+      if (token != _requestToken) {
+        return;
+      }
+      final serverUnavailable =
+          error.statusCode != null && error.statusCode! >= 500;
+      if ((error.isNetwork || serverUnavailable) && _offlineService != null) {
+        await _classifyOffline(image, token);
         return;
       }
       _fail(error.message);
     } on Exception catch (error) {
+      if (token != _requestToken) {
+        return;
+      }
       _fail('Ocurrio un error inesperado: $error');
     }
-    notifyListeners();
+    if (token == _requestToken) {
+      notifyListeners();
+    }
   }
 
-  Future<void> _classifyOffline(XFile image) async {
+  Future<void> _classifyOffline(XFile image, int token) async {
+    if (token != _requestToken) {
+      return;
+    }
     if (_offlineService == null) {
       _fail('El modo sin conexión no está disponible en este dispositivo.');
       return;
     }
     try {
-      _prediction = await _offlineService.classify(image);
+      final prediction = await _offlineService.classify(image);
+      if (token != _requestToken) {
+        return;
+      }
+      _prediction = prediction;
       _usedOffline = true;
       _status = PredictionStatus.success;
       _notifyCompleted();
     } on OfflineException catch (error) {
+      if (token != _requestToken) {
+        return;
+      }
       _fail(error.message);
     } on UnsupportedError catch (error) {
+      if (token != _requestToken) {
+        return;
+      }
       _fail(error.message ?? 'Inferencia offline no soportada');
     } on Exception catch (error) {
+      if (token != _requestToken) {
+        return;
+      }
       _fail('No se pudo clasificar sin conexión: $error');
     }
-    notifyListeners();
+    if (token == _requestToken) {
+      notifyListeners();
+    }
   }
 
   /// Dispara la notificacion local de analisis completado (sin esperar).
@@ -165,6 +200,7 @@ class PredictionViewModel extends ChangeNotifier {
   }
 
   void clear() {
+    _requestToken++;
     _status = PredictionStatus.idle;
     _prediction = null;
     _selectedImage = null;

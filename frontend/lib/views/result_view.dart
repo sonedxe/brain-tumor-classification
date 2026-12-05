@@ -52,6 +52,7 @@ class ResultView extends StatelessWidget {
                 ResultCard(
                   prediction: result,
                   gradcamUrl: viewModel.gradcamUrl,
+                  originalImage: viewModel.selectedImage,
                 ),
               ],
             );

@@ -10,6 +10,7 @@ RUN pip install --no-cache-dir -r /code/backend/requirements.txt
 
 COPY backend /code/backend
 COPY ml/configs /code/ml/configs
+COPY ml/models/mobilenetv3/best.pt /code/ml/models/mobilenetv3/best.pt
 COPY .env.example /code/.env.example
 
 WORKDIR /code/backend

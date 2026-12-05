@@ -10,6 +10,8 @@ No hay modo simulado: si no hay pesos, el servicio falla en voz alta. La ruta de
 
 from __future__ import annotations
 
+import os
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +48,10 @@ class InferenceService:
             "mean": IMAGENET_MEAN,
             "std": IMAGENET_STD,
         }
+        # PyTorch no es seguro para dos pasadas Grad-CAM simultaneas sobre el
+        # mismo modelo (hooks compartidos). Serializa la inferencia; el
+        # threadpool sigue atendiendo /health y las rutas livianas.
+        self._lock = threading.Lock()
 
     @property
     def is_ready(self) -> bool:
@@ -77,6 +83,15 @@ class InferenceService:
             build_model,
             resolve_target_layers,
         )
+
+        # En contenedores con CPU limitada (Render free) el paralelismo por
+        # defecto de PyTorch agrega contencion. Permitir override explicito.
+        torch_threads = os.getenv("TORCH_NUM_THREADS")
+        if torch_threads:
+            torch.set_num_threads(max(1, int(torch_threads)))
+        elif os.getenv("RENDER"):
+            torch.set_num_threads(1)
+        logger.info("PyTorch threads: %s", torch.get_num_threads())
 
         checkpoint = torch.load(self.model_path, map_location="cpu", weights_only=False)
         if not isinstance(checkpoint, dict) or "state_dict" not in checkpoint:
@@ -121,7 +136,8 @@ class InferenceService:
     def predict(self, image: np.ndarray) -> dict[str, Any]:
         if not self.is_ready:
             raise RuntimeError("El modelo no esta cargado (llama a load() primero)")
-        return self._predict_real(image)
+        with self._lock:
+            return self._predict_real(image)
 
     def _to_tensor(self, image: np.ndarray, requires_grad: bool = False) -> Any:
         """Convierte HWC float32 0-255 a un tensor NCHW normalizado."""
@@ -178,9 +194,12 @@ class InferenceService:
             return None
         import torch
 
-        image = self._ensure_size(image)
-        with torch.no_grad():
-            logits = self._model(self._to_tensor(image))
-        index = int(logits.argmax(dim=1).item())
-        original = Image.fromarray(np.uint8(np.clip(image, 0, 255)))
-        return self._gradcam.generate(original, self._to_tensor(image, requires_grad=True), index)
+        with self._lock:
+            image = self._ensure_size(image)
+            with torch.no_grad():
+                logits = self._model(self._to_tensor(image))
+            index = int(logits.argmax(dim=1).item())
+            original = Image.fromarray(np.uint8(np.clip(image, 0, 255)))
+            return self._gradcam.generate(
+                original, self._to_tensor(image, requires_grad=True), index
+            )

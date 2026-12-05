@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "Brain Tumor Classification API"
-    app_version: str = "0.1.0"
+    app_version: str = "1.1.0"
     api_v1_prefix: str = "/api/v1"
 
     model_path: Path = REPO_ROOT / "ml" / "models" / "mobilenetv3" / "best.pt"

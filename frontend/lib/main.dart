@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -13,6 +15,7 @@ import 'viewmodels/history_viewmodel.dart';
 import 'viewmodels/notification_viewmodel.dart';
 import 'viewmodels/prediction_viewmodel.dart';
 import 'viewmodels/stats_viewmodel.dart';
+import 'viewmodels/system_status_viewmodel.dart';
 import 'views/app_shell.dart';
 
 Future<void> main() async {
@@ -33,9 +36,8 @@ Future<void> main() async {
 
   final syncService = SyncService(db: db);
   syncService.attach(connectivity);
-  // Si arrancamos online, vaciamos lo que quedó pendiente de la sesión previa.
-  await syncService.syncNow();
-
+  // La app arranca primero: una red lenta o cautiva no debe dejar la pantalla
+  // en blanco esperando la sincronizacion de la cola offline.
   runApp(
     BrainTumorApp(
       db: db,
@@ -44,6 +46,7 @@ Future<void> main() async {
       notifications: notifications,
     ),
   );
+  unawaited(syncService.syncNow());
 }
 
 /// Raiz de la app.
@@ -89,6 +92,9 @@ class BrainTumorApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<StatsViewModel>(
           create: (_) => StatsViewModel()..load(),
+        ),
+        ChangeNotifierProvider<SystemStatusViewModel>(
+          create: (_) => SystemStatusViewModel()..load(),
         ),
         ChangeNotifierProvider<DetailViewModel>(
           create: (_) => DetailViewModel(),

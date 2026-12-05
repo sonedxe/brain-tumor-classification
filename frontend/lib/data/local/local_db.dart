@@ -205,6 +205,19 @@ class LocalDB {
     await (await _store).remove(_feedbackKey);
   }
 
+  /// Reemplaza la cola completa. Se usa al sincronizar para descartar solo
+  /// las entradas procesadas y conservar las que fallaron por red.
+  Future<void> replaceFeedbackQueue(List<QueuedFeedback> queue) async {
+    if (queue.isEmpty) {
+      await clearFeedbackQueue();
+      return;
+    }
+    await (await _store).setString(
+      _feedbackKey,
+      jsonEncode(queue.map((e) => e.toJson()).toList()),
+    );
+  }
+
   // --- Cuentas offline ----------------------------------------------------
 
   Future<List<OfflineAccount>> readAccounts() async {
@@ -245,10 +258,16 @@ class LocalDB {
     if (raw == null || raw.isEmpty) {
       return [];
     }
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return [];
+      }
+      return decoded.whereType<Map<String, dynamic>>().toList();
+    } on FormatException {
+      // Almacenamiento corrupto o de una version anterior: se ignora en vez
+      // de romper el arranque del historial o la sincronizacion.
       return [];
     }
-    return decoded.whereType<Map<String, dynamic>>().toList();
   }
 }

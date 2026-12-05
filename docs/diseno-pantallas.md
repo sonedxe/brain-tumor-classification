@@ -28,13 +28,17 @@ ejemplo, la imagen ya elegida en "Analizar").
 - **Archivo:** `lib/views/home_view.dart`
 - **Proposito:** elegir una MRI, clasificarla y ver el resultado.
 - **Estados:**
-  - `idle` — sin imagen: se ofrecen "Elegir de la galeria" y "Tomar una foto".
+  - `idle` — sin imagen: la tarjeta de carga incluye "Galeria" y "Camara"
+    visibles sin scroll; muestra formatos y limite de 10 MB.
   - `imagen elegida` — vista previa + boton "Clasificar".
-  - `loading` — boton deshabilitado con indicador "Analizando...".
-  - `success` — `ResultCard` con etiqueta, confianza, probabilidades y Grad-CAM.
+  - `loading` — boton deshabilitado con indicador "Analizando..." y aviso de
+    cold start de Render.
+  - `success` — scroll automatico al resultado; `ResultCard` con etiqueta,
+    confianza, triaje, probabilidades y comparador interactivo MRI/Grad-CAM.
   - `error` — banner rojo con el mensaje normalizado.
-- **ViewModel:** `PredictionViewModel` (estado + intents).
-- **Widgets:** `ImagePickerButton`, `ResultCard`.
+- **ViewModel:** `PredictionViewModel` (estado + intents, con token de request
+  para descartar respuestas viejas si el usuario limpia o cambia de imagen).
+- **Widgets:** `ImagePickerButton`, `ResultCard`, `GradCamComparison`.
 
 ## 2. Historial (HistoryView)
 
@@ -42,22 +46,24 @@ ejemplo, la imagen ya elegida en "Analizar").
 - **Proposito:** listar las ultimas predicciones (`GET /history`).
 - **Estados:**
   - `loading` — indicador centrado.
-  - `success` con datos — lista de tarjetas (etiqueta, confianza, modelo, fecha).
+  - `success` con datos — resumen (total, hallazgos, pendientes, confianza
+    media), busqueda, filtros y tarjetas tocables (etiqueta, confianza, modelo,
+    fecha).
   - `success` vacio — mensaje "Aun no hay predicciones".
   - `error` — mensaje + boton "Reintentar".
   - Todos los estados admiten pull-to-refresh.
-  - Tocar una tarjeta abre `PredictionDetailView` (`GET /predictions/{id}` con
-    las 4 probabilidades, Grad-CAM y feedback humano).
+  - Tocar una tarjeta o "Ver detalle" abre `PredictionDetailView`
+    (`GET /predictions/{id}` con las 4 probabilidades, Grad-CAM y feedback).
 - **ViewModel:** `HistoryViewModel` + `DetailViewModel`.
 - **Nota MVVM:** la vista NO hace HTTP ni parsea JSON; eso ocurre en
   `HistoryRepository`/`DetailRepository`/`ApiService`.
 
-## 3. Panel (StatsView) — nuevo
+## 3. Panel (StatsView)
 
 - **Archivo:** `lib/views/stats_view.dart`
 - **Proposito:** dashboard de uso (`GET /stats/summary`): KPIs (predicciones,
-  imágenes únicas, latencia/confianza medias, revisiones, modelos) y barras de
-  distribución por clase.
+  imágenes únicas, latencia/confianza medias, revisiones, modelos), dona de
+  distribución por clase con leyenda y barras de confianza.
 - **ViewModel:** `StatsViewModel` + `StatsRepository`.
 - **Valor para la sustentación:** es la pantalla más vistosa para mostrar avance
   sin cambiar el contrato del backend.
@@ -65,9 +71,12 @@ ejemplo, la imagen ya elegida en "Analizar").
 ## 4. Info (InfoView)
 
 - **Archivo:** `lib/views/info_view.dart`
-- **Proposito:** contenido educativo de las cuatro clases (RF-06).
-- **Estado:** estatico, sin backend. Solo lectura + tema.
-- **ViewModel:** ninguno (no hay estado que cambiar).
+- **Proposito:** contenido educativo de las cuatro clases (RF-06) y diagnóstico
+  del despliegue.
+- **Estado:** clases estáticas + tarjeta viva con `GET /health` (versión de la
+  API, commit, entorno, modelo, base de datos, uptime y latencia). Permite
+  verificar en la demo que Render sirve la versión correcta.
+- **ViewModel:** `SystemStatusViewModel` + `HealthRepository`.
 
 ## 5. Cuenta (AuthView)
 

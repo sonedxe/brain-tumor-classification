@@ -113,6 +113,26 @@ void main() {
       expect(accounts.first.name, 'A2');
       expect(accounts.first.pendingSync, isTrue);
     });
+
+    test('reemplaza la cola de feedback sin perder pendientes', () async {
+      final db = await _memoryDb(tempDir);
+      await db.queueFeedback(
+        const QueuedFeedback(predictionId: 1, isCorrect: true),
+      );
+      await db.queueFeedback(
+        const QueuedFeedback(predictionId: 2, isCorrect: false),
+      );
+
+      await db.replaceFeedbackQueue(
+        const [QueuedFeedback(predictionId: 2, isCorrect: false)],
+      );
+      final pending = await db.readFeedbackQueue();
+      expect(pending, hasLength(1));
+      expect(pending.first.predictionId, 2);
+
+      await db.replaceFeedbackQueue(const []);
+      expect(await db.readFeedbackQueue(), isEmpty);
+    });
   });
 
   group('HistoryViewModel offline', () {

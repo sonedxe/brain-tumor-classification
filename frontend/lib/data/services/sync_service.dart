@@ -50,6 +50,7 @@ class SyncService {
     var predictions = 0;
     var feedback = 0;
     try {
+      await _restoreAuth();
       accounts = await _syncAccounts();
       feedback = await _syncFeedback();
       predictions = await _syncPredictions();
@@ -63,6 +64,17 @@ class SyncService {
       predictions: predictions,
       feedback: feedback,
     );
+  }
+
+  /// Restaura el JWT persistido antes de sincronizar. Sin esto, la cola podía
+  /// enviarse como anónima si el `AuthViewModel` aún no había restaurado la
+  /// sesión al arrancar la app.
+  Future<void> _restoreAuth() async {
+    final token = await _sessionStore.readToken();
+    ApiService.bearerToken =
+        token != null && token.isNotEmpty && !token.startsWith('offline:')
+            ? token
+            : null;
   }
 
   Future<int> _syncAccounts() async {
@@ -118,8 +130,10 @@ class SyncService {
 
   Future<int> _syncFeedback() async {
     final queue = await _db.readFeedbackQueue();
+    final remaining = <QueuedFeedback>[];
     var synced = 0;
-    for (final item in queue) {
+    for (var i = 0; i < queue.length; i++) {
+      final item = queue[i];
       try {
         await _apiService.sendFeedback(
           predictionId: item.predictionId,
@@ -130,14 +144,26 @@ class SyncService {
         synced++;
       } on ApiException catch (error) {
         if (error.isNetwork) {
-          return synced;
+          // Se conserva este elemento y todos los posteriores para el
+          // siguiente intento; los ya enviados no se reenvían.
+          remaining.addAll(queue.sublist(i));
+          break;
         }
-        // 404/422: la predicción ya no existe; se descarta para no bloquear.
+        final status = error.statusCode;
+        final permanent = status == 400 ||
+            status == 404 ||
+            status == 409 ||
+            status == 413 ||
+            status == 415 ||
+            status == 422;
+        if (!permanent) {
+          // 401/403/5xx: el feedback sigue siendo válido; se reintenta luego.
+          remaining.addAll(queue.sublist(i));
+          break;
+        }
       }
     }
-    if (synced == queue.length) {
-      await _db.clearFeedbackQueue();
-    }
+    await _db.replaceFeedbackQueue(remaining);
     return synced;
   }
 
@@ -160,8 +186,19 @@ class SyncService {
         if (error.isNetwork) {
           return synced;
         }
-        // 4xx: imagen inválida o similar; se descarta para no bloquear la cola.
-        await _db.removePending(item.localId);
+        final status = error.statusCode;
+        final permanent = status == 400 ||
+            status == 404 ||
+            status == 413 ||
+            status == 415 ||
+            status == 422;
+        if (permanent) {
+          // La imagen o la peticion ya no son validas: se descarta para no
+          // bloquear la cola. Un 401/403/5xx se conserva para reintentar.
+          await _db.removePending(item.localId);
+        } else {
+          return synced;
+        }
       }
     }
     return synced;

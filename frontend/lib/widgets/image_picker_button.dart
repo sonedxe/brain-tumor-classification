@@ -7,7 +7,9 @@ import '../core/theme.dart';
 /// Vista previa de la imagen y los controles de seleccion.
 ///
 /// MVVM: solo emite intents al ViewModel. No valida archivos, no hace HTTP y
-/// no decide el texto de los errores.
+/// no decide el texto de los errores. En estado vacio las acciones viven
+/// dentro de la misma tarjeta para que "Galeria" y "Camara" queden visibles
+/// sin scroll en pantallas pequenas.
 class ImagePickerButton extends StatelessWidget {
   const ImagePickerButton({
     super.key,
@@ -26,35 +28,16 @@ class ImagePickerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Preview(image: image, onClear: onClear, isBusy: isBusy),
-        if (image == null) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: [
-              Expanded(
-                child: _SourceCard(
-                  icon: Icons.photo_library_outlined,
-                  title: 'Galeria',
-                  subtitle: 'Archivo guardado',
-                  onTap: isBusy ? null : onPickGallery,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: _SourceCard(
-                  icon: Icons.photo_camera_outlined,
-                  title: 'Camara',
-                  subtitle: 'Tomar foto',
-                  onTap: isBusy ? null : onPickCamera,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ],
+    return AnimatedSize(
+      duration: AppMotion.fast,
+      curve: Curves.easeOutCubic,
+      child: _Preview(
+        image: image,
+        isBusy: isBusy,
+        onClear: onClear,
+        onPickGallery: onPickGallery,
+        onPickCamera: onPickCamera,
+      ),
     );
   }
 }
@@ -62,19 +45,23 @@ class ImagePickerButton extends StatelessWidget {
 class _Preview extends StatelessWidget {
   const _Preview({
     required this.image,
-    required this.onClear,
     required this.isBusy,
+    required this.onClear,
+    required this.onPickGallery,
+    required this.onPickCamera,
   });
 
   final XFile? image;
-  final VoidCallback onClear;
   final bool isBusy;
+  final VoidCallback onClear;
+  final VoidCallback onPickGallery;
+  final VoidCallback onPickCamera;
 
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: AppMotion.fast,
-      height: 280,
+      height: image == null ? 272 : 280,
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -83,7 +70,11 @@ class _Preview extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: image == null
-          ? _EmptyState()
+          ? _EmptyState(
+              isBusy: isBusy,
+              onPickGallery: onPickGallery,
+              onPickCamera: onPickCamera,
+            )
           : Stack(
               fit: StackFit.expand,
               children: [
@@ -124,45 +115,47 @@ class _Preview extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.isBusy,
+    required this.onPickGallery,
+    required this.onPickCamera,
+  });
+
+  final bool isBusy;
+  final VoidCallback onPickGallery;
+  final VoidCallback onPickCamera;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppTheme.soft,
-            AppTheme.surface,
-          ],
-        ),
-      ),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: const BoxDecoration(gradient: AppTheme.softGradient),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 84,
-            height: 84,
+            width: 68,
+            height: 68,
             decoration: BoxDecoration(
               gradient: AppTheme.brandGradient,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.primary.withValues(alpha: 0.30),
-                  blurRadius: 22,
-                  offset: const Offset(0, 10),
+                  color: AppTheme.primary.withValues(alpha: 0.28),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
             child: const Icon(
               Icons.monitor_heart_outlined,
-              size: 40,
+              size: 34,
               color: Colors.white,
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           Text(
-            'Selecciona una imagen de resonancia magnetica',
+            'Selecciona una imagen de resonancia magnética',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
@@ -170,9 +163,35 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           const Text(
-            'JPEG, PNG, BMP, WEBP o TIFF · max 10 MB',
+            'JPEG, PNG, BMP, WEBP o TIFF · máx. 10 MB',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppTheme.muted, fontSize: 12.5),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: isBusy ? null : onPickGallery,
+                  icon: const Icon(Icons.photo_library_outlined, size: 18),
+                  label: const Text('Galería'),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: isBusy ? null : onPickCamera,
+                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                  label: const Text('Cámara'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -217,70 +236,6 @@ class _OverlayAction extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SourceCard extends StatelessWidget {
-  const _SourceCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    return Opacity(
-      opacity: enabled ? 1 : 0.5,
-      child: Material(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppTheme.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primary.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: Icon(icon, color: AppTheme.primary, size: 22),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: const TextStyle(color: AppTheme.muted, fontSize: 12.5),
-                ),
-              ],
-            ),
           ),
         ),
       ),

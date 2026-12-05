@@ -45,6 +45,18 @@ class HistoryViewModel extends ChangeNotifier {
 
   int get pendingCount => _entries.where((e) => e.pendingSync).length;
 
+  int get tumorCount => _entries.where((e) => e.isTumor).length;
+
+  double? get averageConfidence {
+    final withConfidence = _entries.where((e) => e.confidence > 0);
+    if (withConfidence.isEmpty) return null;
+    final total = withConfidence.fold<double>(
+      0,
+      (sum, entry) => sum + entry.confidence,
+    );
+    return total / withConfidence.length;
+  }
+
   // --- Busqueda, filtro por clase y orden (solo estado de presentacion) ----
 
   String _query = '';

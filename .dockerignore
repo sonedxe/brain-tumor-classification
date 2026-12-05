@@ -1,0 +1,20 @@
+# Contexto de build del backend. Mantiene la imagen pequena y evita filtrar
+# secretos o datasets. El Dockerfile (backend/Dockerfile) se construye desde
+# la raiz del repositorio.
+.git
+**/.git
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+backend/*.sqlite3
+backend/media/*
+!backend/media/.gitkeep
+frontend
+ml/dataset
+ml/data
+ml/evaluation
+docs
+.env
+.env.*
+!.env.example

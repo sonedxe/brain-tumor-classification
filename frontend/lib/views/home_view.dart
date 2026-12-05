@@ -26,13 +26,39 @@ class HomeView extends StatelessWidget {
 }
 
 /// Contenido del home sin Scaffold, reutilizable dentro de [AppShell].
-class HomeViewContent extends StatelessWidget {
+class HomeViewContent extends StatefulWidget {
   const HomeViewContent({super.key});
+
+  @override
+  State<HomeViewContent> createState() => _HomeViewContentState();
+}
+
+class _HomeViewContentState extends State<HomeViewContent> {
+  final GlobalKey _resultKey = GlobalKey();
+  bool _wasShowingResult = false;
 
   @override
   Widget build(BuildContext context) {
     return Consumer<PredictionViewModel>(
       builder: (context, viewModel, _) {
+        final hasResult = viewModel.hasResult;
+        if (hasResult && !_wasShowingResult) {
+          _wasShowingResult = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final resultContext = _resultKey.currentContext;
+            if (resultContext != null) {
+              Scrollable.ensureVisible(
+                resultContext,
+                duration: AppMotion.normal,
+                curve: Curves.easeOutCubic,
+                alignment: 0.04,
+              );
+            }
+          });
+        } else if (!hasResult) {
+          _wasShowingResult = false;
+        }
+
         return SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
@@ -72,7 +98,8 @@ class HomeViewContent extends StatelessWidget {
               ],
               if (viewModel.hasResult) ...[
                 const SizedBox(height: AppSpacing.xl),
-                const SectionHeader(
+                SectionHeader(
+                  key: _resultKey,
                   icon: Icons.verified_outlined,
                   title: 'Resultado',
                   subtitle: 'Etiqueta, confianza y mapa Grad-CAM',
@@ -112,6 +139,7 @@ class HomeViewContent extends StatelessWidget {
                 ResultCard(
                   prediction: viewModel.prediction!,
                   gradcamUrl: viewModel.gradcamUrl,
+                  originalImage: viewModel.selectedImage,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 OutlinedButton.icon(
@@ -161,7 +189,7 @@ class _HeroCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: const Icon(
-              Icons.monitor_heart_outlined,
+              Icons.psychology_outlined,
               color: Colors.white,
               size: 28,
             ),
@@ -182,10 +210,18 @@ class _HeroCard extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'MobileNetV3 · Grad-CAM · 4 clases',
+                  'MobileNetV3 · Grad-CAM',
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  '4 clases diagnósticas',
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

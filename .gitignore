@@ -71,3 +71,11 @@ Thumbs.db
 # los *_predictions.json se regeneran con ml/training/run_all.py.
 ml/evaluation/reports/runs/
 !ml/evaluation/reports/runs/.gitkeep
+
+# Kotlin/Gradle local
+frontend/android/.kotlin/
+
+# Firma local (nunca versionar)
+frontend/android/key.properties
+frontend/android/**/*.jks
+frontend/android/**/*.keystore

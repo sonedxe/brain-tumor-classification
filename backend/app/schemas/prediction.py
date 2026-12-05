@@ -160,8 +160,45 @@ class StatsSummary(BaseModel):
     by_class: list[ClassStat] = Field(default_factory=list)
 
 
+class BuildInfo(BaseModel):
+    """Identidad exacta del build desplegado (util para verificar Render)."""
+
+    git_commit: str
+    git_branch: str
+    environment: str
+    built_at: str | None = None
+    deployed_at: str | None = None
+    started_at: str
+    uptime_seconds: float
+    python_version: str
+    python_implementation: str
+
+
 class HealthResponse(BaseModel):
+    """Contrato de `GET /health`.
+
+    Conserva los campos historicos (`model_ready`, `model_version`, `classes`)
+    y agrega version/build para diagnosticar que revision esta sirviendo Render.
+    Los clientes antiguos pueden seguir leyendo solo los campos que conocen.
+    """
+
     status: str
+    service: str
+    version: str
     model_ready: bool
     model_version: str
+    model_architecture: str
     classes: list[str]
+    database: str
+    build: BuildInfo
+    timestamp: str
+
+
+class VersionResponse(BaseModel):
+    """Respuesta de `GET /version`, independiente del estado del modelo."""
+
+    service: str
+    version: str
+    model_version: str
+    build: BuildInfo
+    timestamp: str

@@ -23,9 +23,9 @@ class _AppShellState extends State<AppShell> {
   int _index = 0;
 
   static const _tabs = [
-    (title: 'Analizar', subtitle: 'Sube una MRI y obten un diagnostico'),
-    (title: 'Historial', subtitle: 'Tus analisis recientes'),
-    (title: 'Panel', subtitle: 'Uso y distribución por clase'),
+    (title: 'Analizar', subtitle: 'Sube una MRI y clasifícala'),
+    (title: 'Historial', subtitle: 'Tus análisis recientes'),
+    (title: 'Panel', subtitle: 'Uso y distribución'),
     (title: 'Info', subtitle: 'Aprende sobre cada clase'),
     (title: 'Cuenta', subtitle: 'Perfil opcional'),
   ];
@@ -38,6 +38,22 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 76,
+        leadingWidth: 62,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: AppSpacing.md),
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 18),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: const Icon(
+              Icons.psychology_outlined,
+              color: Colors.white,
+              size: 26,
+            ),
+          ),
+        ),
         backgroundColor: Colors.transparent,
         flexibleSpace: Container(
           decoration: const BoxDecoration(

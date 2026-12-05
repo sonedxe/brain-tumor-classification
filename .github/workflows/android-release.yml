@@ -36,6 +36,27 @@ jobs:
         working-directory: frontend
         run: flutter pub get
 
+      - name: Configurar firma release (si hay secretos)
+        working-directory: frontend/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/release-keystore.jks
+            cat > key.properties <<EOF
+          storePassword=$ANDROID_STORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=release-keystore.jks
+          EOF
+            echo "Firma release configurada desde GitHub Secrets."
+          else
+            echo "::warning::Sin secretos de firma; el APK usara la firma debug."
+          fi
+
       - name: Analisis y pruebas
         working-directory: frontend
         run: |
@@ -47,9 +68,18 @@ jobs:
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL || 'https://brain-tumor-classification-33z3.onrender.com/api/v1' }}
         run: |
-          echo "API_BASE_URL=$API_BASE_URL"
-          flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
-          flutter build apk --release --split-per-abi --dart-define=API_BASE_URL="$API_BASE_URL"
+          VERSION="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = "tag" ] || VERSION="dev-${GITHUB_SHA::7}"
+          APP_BUILD="${GITHUB_RUN_NUMBER:-1}"
+          echo "API_BASE_URL=$API_BASE_URL · APP_VERSION=$VERSION · APP_BUILD=$APP_BUILD"
+          flutter build apk --release \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=APP_VERSION="$VERSION" \
+            --dart-define=APP_BUILD="$APP_BUILD"
+          flutter build apk --release --split-per-abi \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=APP_VERSION="$VERSION" \
+            --dart-define=APP_BUILD="$APP_BUILD"
 
       - name: Renombrar artefactos y checksums
         working-directory: frontend/build/app/outputs/flutter-apk

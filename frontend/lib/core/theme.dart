@@ -75,14 +75,14 @@ class AppTheme {
 
   // Texto
   static const Color onSurface = Color(0xFF16202B);
-  static const Color muted = Color(0xFF64748B);
+  static const Color muted = Color(0xFF5A6A7D);
 
   // Estados
   static const Color error = Color(0xFFC0392B);
   static const Color errorSoft = Color(0xFFFCEBEA);
-  static const Color warning = Color(0xFFB9770E);
+  static const Color warning = Color(0xFF8A5A00);
   static const Color warningSoft = Color(0xFFFFF5E6);
-  static const Color success = Color(0xFF1E8449);
+  static const Color success = Color(0xFF146C3B);
   static const Color successSoft = Color(0xFFE6F4EB);
   static const Color infoSoft = Color(0xFFE8F1FA);
 

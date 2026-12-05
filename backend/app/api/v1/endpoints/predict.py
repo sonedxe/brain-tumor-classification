@@ -14,6 +14,7 @@ import time
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import get_current_user_optional, get_inference_service
 from app.core.config import Settings, get_settings
@@ -60,7 +61,10 @@ async def predict(
         raise HTTPException(status_code=422, detail="No se pudo procesar la imagen") from exc
 
     started = time.perf_counter()
-    result = service.predict(image)
+    # La inferencia + Grad-CAM es CPU-bound y puede tardar decenas de segundos
+    # en Render free. Se ejecuta en el threadpool para no bloquear /health ni
+    # las demas peticiones mientras el modelo trabaja.
+    result = await run_in_threadpool(service.predict, image)
     inference_ms = (time.perf_counter() - started) * 1000.0
 
     # Capa de seguridad clinica: decide si el resultado es concluyente y que

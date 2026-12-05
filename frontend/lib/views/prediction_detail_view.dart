@@ -92,6 +92,19 @@ class _PredictionDetailViewState extends State<PredictionDetailView> {
               ..sort((a, b) => b.value.compareTo(a.value));
             final gradcamUrl = viewModel.gradcamUrl(detail.gradcamPath);
             final color = AppTheme.classColor(detail.label);
+            final headerColor = detail.isConclusive
+                ? color
+                : AppTheme.triageColor('no_concluyente');
+            final headerIcon = !detail.isConclusive
+                ? Icons.help_outline
+                : detail.isTumor
+                    ? Icons.warning_amber_rounded
+                    : Icons.check_circle_outline;
+            final headerTitle = !detail.isConclusive
+                ? 'Resultado no concluyente'
+                : detail.isTumor
+                    ? 'Hallazgo detectado'
+                    : 'Sin hallazgos tumorales';
 
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -109,25 +122,21 @@ class _PredictionDetailViewState extends State<PredictionDetailView> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              color,
-                              Color.lerp(color, Colors.black, 0.18)!
+                              headerColor,
+                              Color.lerp(headerColor, Colors.black, 0.18)!
                             ],
                           ),
                         ),
                         child: Row(
                           children: [
                             Icon(
-                              detail.isTumor
-                                  ? Icons.warning_amber_rounded
-                                  : Icons.check_circle_outline,
+                              headerIcon,
                               color: Colors.white,
                               size: 20,
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             Text(
-                              detail.isTumor
-                                  ? 'Hallazgo detectado'
-                                  : 'Sin hallazgos tumorales',
+                              headerTitle,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
@@ -170,7 +179,7 @@ class _PredictionDetailViewState extends State<PredictionDetailView> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${detail.inferenceMs.toStringAsFixed(1)} ms · ${detail.modelVersion} (${detail.architecture})',
+                              '${detail.inferenceMs >= 1000 ? '${(detail.inferenceMs / 1000).toStringAsFixed(1)} s' : '${detail.inferenceMs.toStringAsFixed(1)} ms'} · ${detail.modelVersion} (${detail.architecture})',
                               style: const TextStyle(
                                 color: AppTheme.muted,
                                 fontSize: 12.5,

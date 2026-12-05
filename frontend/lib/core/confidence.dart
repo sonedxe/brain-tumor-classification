@@ -7,6 +7,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../data/models/prediction_model.dart';
+import 'clinical_safety.dart';
 import 'theme.dart';
 
 /// Por debajo de este valor el resultado exige revision humana.
@@ -69,16 +70,29 @@ class ClinicalAlert {
 }
 
 /// Devuelve el aviso que corresponde a [prediction], o `null` si no requiere
-/// atencion especial (sin tumor y con confianza suficiente).
+/// atencion especial.
+///
+/// La fuente de verdad es la capa de seguridad clinica (`isConclusive` /
+/// `triageLevel`), no un umbral aislado: asi el banner nunca contradice al
+/// triaje que muestra `ClinicalSafetyCard`.
 ClinicalAlert? clinicalAlertFor(PredictionModel prediction) {
-  final lowConfidence = prediction.confidence < lowConfidenceThreshold;
-
-  if (prediction.isTumor && lowConfidence) {
+  final inconclusive = !prediction.isConclusive ||
+      prediction.confidence < ClinicalAssessment.defaultConfidenceThreshold;
+  if (inconclusive) {
+    if (!prediction.isTumor) {
+      return const ClinicalAlert(
+        severity: AlertSeverity.warning,
+        title: 'Resultado no concluyente',
+        message: 'La confianza o el margen entre clases es insuficiente. '
+            'Repite el análisis con una imagen de mejor calidad o consulta '
+            'con un especialista.',
+      );
+    }
     return const ClinicalAlert(
       severity: AlertSeverity.critical,
       title: 'Revisión médica prioritaria',
-      message: 'Se detectó un posible hallazgo y la confianza del modelo es '
-          'baja. Consulta cuanto antes con un especialista.',
+      message: 'Se detectó un posible hallazgo y el resultado no es '
+          'concluyente. Consulta cuanto antes con un especialista.',
     );
   }
   if (prediction.isTumor) {
@@ -87,14 +101,6 @@ ClinicalAlert? clinicalAlertFor(PredictionModel prediction) {
       title: 'Hallazgo que requiere revisión médica',
       message: 'El modelo detectó un posible tumor. Este resultado es solo un '
           'apoyo: debe ser confirmado por un profesional de la salud.',
-    );
-  }
-  if (lowConfidence) {
-    return const ClinicalAlert(
-      severity: AlertSeverity.warning,
-      title: 'Confianza baja',
-      message: 'El resultado no es concluyente. Repite el análisis con una '
-          'imagen de mejor calidad o consulta con un especialista.',
     );
   }
   return null;

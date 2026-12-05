@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../core/confidence.dart';
 import '../core/theme.dart';
@@ -11,6 +12,7 @@ import 'clinical_safety_card.dart';
 import 'confidence_badge.dart';
 import 'export_pdf_button.dart';
 import 'export_report_button.dart';
+import 'gradcam_comparison.dart';
 
 /// Tarjeta con el resultado de la clasificacion.
 ///
@@ -21,14 +23,19 @@ class ResultCard extends StatelessWidget {
     super.key,
     required this.prediction,
     required this.gradcamUrl,
+    this.originalImage,
   });
 
   final PredictionModel prediction;
   final Uri? gradcamUrl;
+  final XFile? originalImage;
 
   @override
   Widget build(BuildContext context) {
     final color = AppTheme.classColor(prediction.label);
+    final headerColor = prediction.isConclusive
+        ? color
+        : AppTheme.triageColor('no_concluyente');
     final sorted = prediction.probabilities.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
@@ -39,7 +46,15 @@ class ResultCard extends StatelessWidget {
           ClinicalAlertBanner(prediction: prediction),
           const SizedBox(height: AppSpacing.lg),
         ],
-        _VerdictCard(prediction: prediction, color: color),
+        _VerdictCard(
+          prediction: prediction,
+          color: color,
+          headerColor: headerColor,
+        ),
+        if (gradcamUrl != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          _GradCamCard(url: gradcamUrl!, originalImage: originalImage),
+        ],
         const SizedBox(height: AppSpacing.lg),
         ClinicalSafetyCard(
           label: prediction.label,
@@ -53,10 +68,6 @@ class ResultCard extends StatelessWidget {
         if (sorted.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
           _ProbabilitiesCard(entries: sorted),
-        ],
-        if (gradcamUrl != null) ...[
-          const SizedBox(height: AppSpacing.lg),
-          _GradCamCard(url: gradcamUrl!),
         ],
         if (prediction.id != null) ...[
           const SizedBox(height: AppSpacing.lg),
@@ -76,13 +87,30 @@ class ResultCard extends StatelessWidget {
 
 /// Veredicto: etiqueta, estado y medidor de confianza.
 class _VerdictCard extends StatelessWidget {
-  const _VerdictCard({required this.prediction, required this.color});
+  const _VerdictCard({
+    required this.prediction,
+    required this.color,
+    required this.headerColor,
+  });
 
   final PredictionModel prediction;
   final Color color;
+  final Color headerColor;
 
   @override
   Widget build(BuildContext context) {
+    final inconclusive = !prediction.isConclusive;
+    final headerIcon = inconclusive
+        ? Icons.help_outline
+        : prediction.isTumor
+            ? Icons.warning_amber_rounded
+            : Icons.check_circle_outline;
+    final headerTitle = inconclusive
+        ? 'Resultado no concluyente'
+        : prediction.isTumor
+            ? 'Hallazgo detectado'
+            : 'Sin hallazgos tumorales';
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -95,23 +123,18 @@ class _VerdictCard extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [color, Color.lerp(color, Colors.black, 0.18)!],
+                colors: [
+                  headerColor,
+                  Color.lerp(headerColor, Colors.black, 0.18)!,
+                ],
               ),
             ),
             child: Row(
               children: [
-                Icon(
-                  prediction.isTumor
-                      ? Icons.warning_amber_rounded
-                      : Icons.check_circle_outline,
-                  color: Colors.white,
-                  size: 20,
-                ),
+                Icon(headerIcon, color: Colors.white, size: 20),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
-                  prediction.isTumor
-                      ? 'Hallazgo detectado'
-                      : 'Sin hallazgos tumorales',
+                  headerTitle,
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -159,8 +182,9 @@ class _VerdictCard extends StatelessWidget {
                           ConfidenceBadge(confidence: prediction.confidence),
                           _MetaChip(
                             icon: Icons.speed,
-                            text:
-                                '${prediction.inferenceMs.toStringAsFixed(1)} ms',
+                            text: prediction.inferenceMs >= 1000
+                                ? '${(prediction.inferenceMs / 1000).toStringAsFixed(1)} s'
+                                : '${prediction.inferenceMs.toStringAsFixed(1)} ms',
                           ),
                           _MetaChip(
                             icon: Icons.memory,
@@ -366,9 +390,10 @@ class _ProbabilityBar extends StatelessWidget {
 }
 
 class _GradCamCard extends StatelessWidget {
-  const _GradCamCard({required this.url});
+  const _GradCamCard({required this.url, this.originalImage});
 
   final Uri url;
+  final XFile? originalImage;
 
   @override
   Widget build(BuildContext context) {
@@ -407,7 +432,7 @@ class _GradCamCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Zona que el modelo uso para decidir',
+                        'Compara la MRI con la zona que activó al modelo',
                         style: TextStyle(
                           color: AppTheme.muted,
                           fontSize: 12.5,
@@ -419,17 +444,16 @@ class _GradCamCard extends StatelessWidget {
               ],
             ),
           ),
-          Image.network(
-            url.toString(),
-            fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const SizedBox(
-              height: 180,
-              child: Center(
-                child: Text(
-                  'No se pudo cargar el mapa de calor',
-                  style: TextStyle(color: AppTheme.muted),
-                ),
-              ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            child: GradCamComparison(
+              gradcamUrl: url,
+              originalImage: originalImage,
             ),
           ),
         ],
