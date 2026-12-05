@@ -216,6 +216,10 @@ backend/.venv/bin/python ml/export_mobile_onnx.py --model mobilenetv3 --verify
 # -> frontend/assets/models/model.onnx (unico archivo, ~16 MB)
 ```
 
+> El script rebaja la IR de ONNX a v9 y usa un opset compatible con el runtime
+> Android del APK. Sin ese ajuste, el modo offline falla con
+> `Unsupported model IR version: 10`.
+
 Comportamiento sin red:
 
 - **Predicción:** inferencia local (ONNX Runtime) con el mismo preprocesamiento
