@@ -13,8 +13,10 @@ día de la demo.
 | Documentación interactiva | `https://brain-tumor-classification-33z3.onrender.com/docs` |
 | Repositorio | `https://github.com/sonedxe/brain-tumor-classification` |
 
-Render despliega la rama `main`. Cada push a `main` reconstruye la imagen
-Docker y reinicia el servicio.
+Render despliega la rama `main` según su configuración de auto-deploy. Si el
+servicio tiene build filters, un push que solo toca `frontend/` puede no
+reconstruir el backend: eso es normal y no afecta la app. Verifica siempre el
+commit real en `/health` antes de la demo.
 
 ## Verificar que el deploy es el correcto
 
