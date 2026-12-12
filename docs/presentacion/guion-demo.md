@@ -120,7 +120,7 @@ Recalca el aviso académico y agradece.
 | API FastAPI + Render | `/docs`, `/health`, `/version` |
 | Seguridad clínica | Banner + tarjeta de triaje + ruta de derivación |
 | Offline / ONNX | Modo avión + sincronización |
-| Pruebas | 71 backend + 54 Flutter, `docs/pruebas-software.md` |
+| Pruebas | 71 backend + 62 Flutter, `docs/pruebas-software.md` |
 | Despliegue reproducible | `docs/despliegue-final.md`, Dockerfile, workflow APK |
 | Mercado, viabilidad y retorno | `docs/viabilidad-comercial.md` (lámina 11) + `docs/presentacion/diapositivas.md` |
 | Examen oral (dominio individual) | `docs/presentacion/preguntas-frecuentes.md` (18 preguntas con respuesta verificada) |
@@ -130,6 +130,11 @@ Recalca el aviso académico y agradece.
 
 - **Render dormido o lento:** abre el health antes de la demo; si falla, usa la
   captura `05-diagnostico-deploy.png` y clasifica en modo avión (ONNX local).
+  La app ya no se cuelga esperando: probe de 4 s y caída inmediata a local,
+  con sincronización automática al despertar el servidor.
+- **Sin teléfono útil:** el README de GitHub es la demo completa —galería
+  Analizar/Grad-CAM/Historial/Panel y el minijuego Aprender con su Grad-CAM
+  precalculado (`10-`, `11-` y `12-aprender-*.png`).
 - **Sin proyector:** usa las capturas de `capturas/`.
 - **Sin WiFi:** todo el flujo de análisis funciona offline; el panel y el
   historial remoto muestran la caché.

@@ -24,6 +24,14 @@ class AppConfig {
   /// El plan free de Render tarda ~20 s en la primera inferencia (0.1 CPU),
   /// por lo que el timeout debe cubrir el cold start y la primera pasada.
   static const Duration requestTimeout = Duration(seconds: 60);
+
+  /// Espera maxima al comprobar si el servidor responde (probe de salud).
+  ///
+  /// Render free duerme por inactividad (~30 s de arranque): la app no debe
+  /// colgarse ese tiempo en cada clasificacion. Si el probe no responde en
+  /// este plazo, se asume "despertando" y se clasifica con el modelo local,
+  /// sincronizando despues en segundo plano.
+  static const Duration serverProbeTimeout = Duration(seconds: 4);
   static const int maxImageBytes = 10 * 1024 * 1024;
   static const String appTitle = 'Clasificación de tumores cerebrales';
 
@@ -32,10 +40,10 @@ class AppConfig {
   /// "desconocida" en un `flutter run` rapido.
   static const String appVersion = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '1.1.0',
+    defaultValue: '1.2.0',
   );
   static const String appBuild = String.fromEnvironment(
     'APP_BUILD',
-    defaultValue: '2',
+    defaultValue: '3',
   );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../core/config.dart';
 import '../data/models/prediction_model.dart';
 import '../data/repositories/prediction_repository.dart';
 import '../data/services/api_service.dart';
@@ -24,10 +25,12 @@ class PredictionViewModel extends ChangeNotifier {
     OfflineService? offlineService,
     ConnectivityService? connectivity,
     NotificationService? notifications,
-  })  : _repository = repository ?? PredictionRepository(),
-        _offlineService = offlineService,
-        _notifications = notifications,
-        _connectivity = connectivity ?? ConnectivityService.instance {
+    Duration serverProbeTimeout = AppConfig.serverProbeTimeout,
+  }) : _repository = repository ?? PredictionRepository(),
+       _offlineService = offlineService,
+       _notifications = notifications,
+       _serverProbeTimeout = serverProbeTimeout,
+       _connectivity = connectivity ?? ConnectivityService.instance {
     _connectivity.addListener(notifyListeners);
   }
 
@@ -35,12 +38,15 @@ class PredictionViewModel extends ChangeNotifier {
   final OfflineService? _offlineService;
   final NotificationService? _notifications;
   final ConnectivityService _connectivity;
+  final Duration _serverProbeTimeout;
   final ImagePicker _picker = ImagePicker();
 
   PredictionStatus _status = PredictionStatus.idle;
   PredictionModel? _prediction;
   XFile? _selectedImage;
   String? _errorMessage;
+  String? _statusMessage;
+  bool _serverWaking = false;
   bool _usedOffline = false;
   int _requestToken = 0;
 
@@ -48,6 +54,12 @@ class PredictionViewModel extends ChangeNotifier {
   PredictionModel? get prediction => _prediction;
   XFile? get selectedImage => _selectedImage;
   String? get errorMessage => _errorMessage;
+
+  /// Mensaje honesto del paso actual (probe, servidor despertando, local…).
+  String? get statusMessage => _statusMessage;
+
+  /// true mientras se comprueba si el servidor responde (arranque en frio).
+  bool get isServerWaking => _serverWaking;
   bool get isBusy => _status == PredictionStatus.loading;
   bool get hasResult => _status == PredictionStatus.success;
   bool get isOffline => _connectivity.isOffline;
@@ -68,6 +80,8 @@ class PredictionViewModel extends ChangeNotifier {
     _selectedImage = file;
     _prediction = null;
     _errorMessage = null;
+    _statusMessage = null;
+    _serverWaking = false;
     _usedOffline = false;
     _status = PredictionStatus.idle;
     notifyListeners();
@@ -115,12 +129,44 @@ class PredictionViewModel extends ChangeNotifier {
     final token = ++_requestToken;
     _status = PredictionStatus.loading;
     _errorMessage = null;
+    _statusMessage = null;
     notifyListeners();
 
     if (_connectivity.isOffline) {
       await _classifyOffline(image, token);
       return;
     }
+
+    // Arranque en frio de Render: probe corto de salud. Si no responde en
+    // unos segundos NO se espera el timeout largo de la clasificacion: se
+    // clasifica con el modelo local y la cola se sincroniza sola cuando el
+    // servidor despierte (SyncService reintenta en segundo plano). El probe
+    // igual despierta el servicio; solo no bloqueamos la UI esperandolo.
+    _serverWaking = true;
+    _statusMessage = 'Comprobando el servidor…';
+    notifyListeners();
+    bool reachable;
+    try {
+      reachable = await _repository.isBackendReachable(
+        timeout: _serverProbeTimeout,
+      );
+    } catch (_) {
+      reachable = false;
+    }
+    if (token != _requestToken) {
+      return;
+    }
+    if (!reachable && _offlineService != null) {
+      _statusMessage =
+          'El servidor tarda en despertar: usando el modelo local. '
+          'Se sincronizará solo cuando responda.';
+      notifyListeners();
+      await _classifyOffline(image, token);
+      return;
+    }
+    _serverWaking = false;
+    _statusMessage = 'Servidor listo: analizando en línea (con Grad-CAM)…';
+    notifyListeners();
 
     try {
       final prediction = await _repository.classify(image);
@@ -129,6 +175,7 @@ class PredictionViewModel extends ChangeNotifier {
       }
       _prediction = prediction;
       _usedOffline = false;
+      _statusMessage = null;
       _status = PredictionStatus.success;
       _notifyCompleted();
     } on ApiException catch (error) {
@@ -168,6 +215,8 @@ class PredictionViewModel extends ChangeNotifier {
       }
       _prediction = prediction;
       _usedOffline = true;
+      _statusMessage = null;
+      _serverWaking = false;
       _status = PredictionStatus.success;
       _notifyCompleted();
     } on OfflineException catch (error) {
@@ -205,12 +254,16 @@ class PredictionViewModel extends ChangeNotifier {
     _prediction = null;
     _selectedImage = null;
     _errorMessage = null;
+    _statusMessage = null;
+    _serverWaking = false;
     _usedOffline = false;
     notifyListeners();
   }
 
   void _fail(String message) {
     _errorMessage = message;
+    _statusMessage = null;
+    _serverWaking = false;
     _status = PredictionStatus.error;
     notifyListeners();
   }

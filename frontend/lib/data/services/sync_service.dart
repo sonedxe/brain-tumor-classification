@@ -19,10 +19,10 @@ class SyncService {
     ApiService? apiService,
     AuthService? authService,
     SessionStore? sessionStore,
-  })  : _db = db,
-        _apiService = apiService ?? ApiService(),
-        _authService = authService ?? AuthService(),
-        _sessionStore = sessionStore ?? SharedPreferencesSessionStore();
+  }) : _db = db,
+       _apiService = apiService ?? ApiService(),
+       _authService = authService ?? AuthService(),
+       _sessionStore = sessionStore ?? SharedPreferencesSessionStore();
 
   final LocalDB _db;
   final ApiService _apiService;
@@ -30,19 +30,47 @@ class SyncService {
   final SessionStore _sessionStore;
 
   StreamSubscription<bool>? _subscription;
+  Timer? _retryTimer;
   bool _running = false;
 
-  /// Escucha la conectividad y sincroniza automáticamente al reconectar.
+  /// Espera maxima del probe de salud al sincronizar. El servidor gratuito
+  /// de Render duerme por inactividad: sin probe, cada intento podia colgar
+  /// la cola hasta el timeout largo de clasificacion (60 s).
+  static const Duration probeTimeout = Duration(seconds: 5);
+
+  /// Reintento periodico en segundo plano mientras haya trabajo pendiente.
+  static const Duration retryInterval = Duration(seconds: 30);
+
+  /// Escucha la conectividad y sincroniza al reconectar; ademas reintenta
+  /// periodicamente (con probe corto) para cuando el servidor despierta del
+  /// arranque en frio, sin bloquear nunca la UI.
   void attach(ConnectivityService connectivity) {
     _subscription ??= connectivity.onlineChanges.listen((online) {
       if (online) {
         unawaited(syncNow());
       }
     });
+    _retryTimer ??= Timer.periodic(retryInterval, (_) {
+      unawaited(syncNow());
+    });
+  }
+
+  Future<bool> _hasPendingWork() async {
+    try {
+      if ((await _db.readPending()).isNotEmpty) return true;
+      if ((await _db.readFeedbackQueue()).isNotEmpty) return true;
+      return (await _db.readAccounts()).any((a) => a.pendingSync);
+    } catch (_) {
+      return true; // Ante la duda, intentar sincronizar.
+    }
   }
 
   Future<SyncResult> syncNow() async {
     if (_running || ConnectivityService.instance.isOffline) {
+      return const SyncResult.empty();
+    }
+    // Sin cola pendiente no vale la pena ni despertar el servidor.
+    if (!await _hasPendingWork()) {
       return const SyncResult.empty();
     }
     _running = true;
@@ -50,6 +78,17 @@ class SyncService {
     var predictions = 0;
     var feedback = 0;
     try {
+      // Server asleep (cold start): salir rapido y dejar la cola intacta;
+      // el reintento periodico sincronizara cuando responda al probe.
+      bool reachable;
+      try {
+        reachable = await _apiService.checkHealth(timeout: probeTimeout);
+      } catch (_) {
+        reachable = false;
+      }
+      if (!reachable) {
+        return const SyncResult.empty();
+      }
       await _restoreAuth();
       accounts = await _syncAccounts();
       feedback = await _syncFeedback();
@@ -73,13 +112,14 @@ class SyncService {
     final token = await _sessionStore.readToken();
     ApiService.bearerToken =
         token != null && token.isNotEmpty && !token.startsWith('offline:')
-            ? token
-            : null;
+        ? token
+        : null;
   }
 
   Future<int> _syncAccounts() async {
-    final pending =
-        (await _db.readAccounts()).where((a) => a.pendingSync).toList();
+    final pending = (await _db.readAccounts())
+        .where((a) => a.pendingSync)
+        .toList();
     var synced = 0;
     for (final account in pending) {
       try {
@@ -88,7 +128,10 @@ class SyncService {
           account.email,
           account.password,
         );
-        await _persistSession(data, account.name.isEmpty ? account.email : account.name);
+        await _persistSession(
+          data,
+          account.name.isEmpty ? account.email : account.name,
+        );
         await _db.saveAccount(account.copyWith(pendingSync: false));
         synced++;
       } on ApiException catch (error) {
@@ -150,7 +193,8 @@ class SyncService {
           break;
         }
         final status = error.statusCode;
-        final permanent = status == 400 ||
+        final permanent =
+            status == 400 ||
             status == 404 ||
             status == 409 ||
             status == 413 ||
@@ -187,7 +231,8 @@ class SyncService {
           return synced;
         }
         final status = error.statusCode;
-        final permanent = status == 400 ||
+        final permanent =
+            status == 400 ||
             status == 404 ||
             status == 413 ||
             status == 415 ||
@@ -205,6 +250,7 @@ class SyncService {
   }
 
   Future<void> dispose() async {
+    _retryTimer?.cancel();
     await _subscription?.cancel();
     _apiService.dispose();
     _authService.dispose();
@@ -218,10 +264,7 @@ class SyncResult {
     required this.feedback,
   });
 
-  const SyncResult.empty()
-      : accounts = 0,
-        predictions = 0,
-        feedback = 0;
+  const SyncResult.empty() : accounts = 0, predictions = 0, feedback = 0;
 
   final int accounts;
   final int predictions;

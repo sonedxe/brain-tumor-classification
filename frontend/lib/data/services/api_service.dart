@@ -33,8 +33,8 @@ class ApiException implements Exception {
 /// movil y en web/Chrome.
 class ApiService {
   ApiService({http.Client? client, String? baseUrl})
-      : _client = client ?? http.Client(),
-        _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
+    : _client = client ?? http.Client(),
+      _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
 
   final http.Client _client;
   final String _baseUrl;
@@ -61,8 +61,10 @@ class ApiService {
       return Uri.parse(path);
     }
     final base = Uri.parse(_baseUrl);
-    final segments =
-        path.split('/').where((segment) => segment.isNotEmpty).toList();
+    final segments = path
+        .split('/')
+        .where((segment) => segment.isNotEmpty)
+        .toList();
     return base.replace(pathSegments: segments);
   }
 
@@ -81,7 +83,9 @@ class ApiService {
       if (decoded is Map<String, dynamic>) {
         return decoded;
       }
-      throw const ApiException('La respuesta del servidor no es un objeto JSON');
+      throw const ApiException(
+        'La respuesta del servidor no es un objeto JSON',
+      );
     }
 
     throw ApiException(
@@ -102,11 +106,14 @@ class ApiService {
     return null;
   }
 
-  Future<bool> checkHealth() async {
+  /// Probe rapido de salud. Con [timeout] corto sirve para detectar el
+  /// arranque en frio de Render sin colgar la UI (la peticion en segundo
+  /// plano igualmente despierta el servicio, pero no se espera su respuesta).
+  Future<bool> checkHealth({Duration? timeout}) async {
     try {
       final response = await _client
           .get(_endpoint('health'))
-          .timeout(AppConfig.requestTimeout);
+          .timeout(timeout ?? AppConfig.requestTimeout);
       return response.statusCode == 200;
     } on http.ClientException {
       return false;
@@ -152,9 +159,9 @@ class ApiService {
   /// `GET /history` — ultimas predicciones registradas por el backend.
   Future<List<HistoryEntry>> fetchHistory({int limit = 20}) async {
     try {
-      final uri = _endpoint('history').replace(
-        queryParameters: {'limit': '$limit'},
-      );
+      final uri = _endpoint(
+        'history',
+      ).replace(queryParameters: {'limit': '$limit'});
       final response = await _client.get(uri).timeout(AppConfig.requestTimeout);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -200,8 +207,9 @@ class ApiService {
         )
         ..fields['client'] = 'flutter';
 
-      final streamed =
-          await _client.send(request).timeout(AppConfig.requestTimeout);
+      final streamed = await _client
+          .send(request)
+          .timeout(AppConfig.requestTimeout);
       final response = await http.Response.fromStream(streamed);
 
       return PredictionModel.fromJson(await _decode(response));
@@ -270,8 +278,9 @@ class ApiService {
   /// `GET /stats/summary` — conteos por clase y latencias medias.
   Future<StatsSummary> fetchStatsSummary() async {
     try {
-      final response =
-          await _client.get(_endpoint('stats/summary')).timeout(AppConfig.requestTimeout);
+      final response = await _client
+          .get(_endpoint('stats/summary'))
+          .timeout(AppConfig.requestTimeout);
       return StatsSummary.fromJson(await _decode(response));
     } on http.ClientException {
       throw const ApiException(

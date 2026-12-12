@@ -20,7 +20,7 @@ código; Drive/plataforma reciben los artefactos listos para el docente
 | 1 | Problema y justificación | Informe universitario §2, §3 y §5 (GLOBOCAN 2024, MINSA) | `docs/informe-universitario.md` |
 | 2. Documentación ordenada (4) | Informe completo y estructurado | Informe universitario (portada final, OE1–OE4, marco teórico, resultados) | `docs/informe-universitario.md` |
 | 2 | Arquitectura y despliegue | Informe de arquitectura cloud (PDF) + runbook de despliegue | `docs/arquitectura-cloud.md/.pdf`, `docs/despliegue-final.md` |
-| 2 | Pruebas y calidad | Informe de pruebas con trazabilidad CP-001…038, coberturas 93 % / 56,8 % (PDF) | `docs/pruebas-software.md/.pdf` |
+| 2 | Pruebas y calidad | Informe de pruebas con trazabilidad CP-001…038, coberturas 93 % / 60,8 % (PDF) | `docs/pruebas-software.md/.pdf` |
 | 2 | Metodología (Scrum) | Roles, backlog MoSCoW, sprints S0–S8, Definition of Done | `docs/scrum/` |
 | 2 | Resultados ML (OE1/OE2/OE4) | Tabla comparativa única fuente + métricas por modelo + matrices/ROC | `docs/tabla-comparativa.md`, `ml/evaluation/reports/` |
 | 2 | Diseño móvil (MVVM) | Pantallas y su correspondencia con ViewModels | `docs/diseno-pantallas.md` |

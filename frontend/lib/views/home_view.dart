@@ -19,9 +19,7 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: SafeArea(child: HomeViewContent()),
-    );
+    return const Scaffold(body: SafeArea(child: HomeViewContent()));
   }
 }
 
@@ -71,7 +69,8 @@ class _HomeViewContentState extends State<HomeViewContent> {
               const SectionHeader(
                 icon: Icons.add_photo_alternate_outlined,
                 title: 'Nueva clasificación',
-                subtitle: 'Paso 1 · Sube una MRI · Paso 2 · Clasifica · Paso 3 · Revisa',
+                subtitle:
+                    'Paso 1 · Sube una MRI · Paso 2 · Clasifica · Paso 3 · Revisa',
               ),
               const SizedBox(height: AppSpacing.md),
               ImagePickerButton(
@@ -90,7 +89,10 @@ class _HomeViewContentState extends State<HomeViewContent> {
               ),
               if (viewModel.isBusy) ...[
                 const SizedBox(height: AppSpacing.lg),
-                AnalyzingCard(offline: viewModel.isOffline),
+                AnalyzingCard(
+                  offline: viewModel.isOffline,
+                  message: viewModel.statusMessage,
+                ),
               ],
               if (viewModel.status == PredictionStatus.error) ...[
                 const SizedBox(height: AppSpacing.lg),
@@ -117,8 +119,11 @@ class _HomeViewContentState extends State<HomeViewContent> {
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.offline_bolt_outlined,
-                            size: 18, color: AppTheme.primary),
+                        Icon(
+                          Icons.offline_bolt_outlined,
+                          size: 18,
+                          color: AppTheme.primary,
+                        ),
                         SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(

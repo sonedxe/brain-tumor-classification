@@ -4,10 +4,14 @@ import '../core/theme.dart';
 
 /// Estado de carga explicito mientras se procesa la imagen.
 class AnalyzingCard extends StatelessWidget {
-  const AnalyzingCard({super.key, required this.offline});
+  const AnalyzingCard({super.key, required this.offline, this.message});
 
   /// `true` si se clasifica con el modelo local ONNX (sin red).
   final bool offline;
+
+  /// Mensaje honesto del paso actual (probe, servidor despertando, local…).
+  /// Si viene, tiene prioridad sobre el texto por defecto.
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +33,8 @@ class AnalyzingCard extends StatelessWidget {
                   child: Text(
                     'Analizando imagen…',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -42,12 +46,13 @@ class AnalyzingCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              offline
-                  ? 'Sin conexión: clasificando con el modelo local. '
-                      'No cierres la app.'
-                  : 'Enviando la MRI, clasificando y generando el mapa '
-                      'Grad-CAM. El primer análisis puede tardar hasta 30 s '
-                      'por el arranque del plan gratuito de Render.',
+              message ??
+                  (offline
+                      ? 'Sin conexión: clasificando con el modelo local. '
+                            'No cierres la app.'
+                      : 'Enviando la MRI, clasificando y generando el mapa '
+                            'Grad-CAM. El primer análisis puede tardar hasta 30 s '
+                            'por el arranque del plan gratuito de Render.'),
               style: const TextStyle(
                 color: AppTheme.muted,
                 fontSize: 12.5,

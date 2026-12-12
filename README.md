@@ -12,10 +12,11 @@ con evaluación de interpretabilidad mediante **Grad-CAM**.
 
 ## La app en capturas — respaldo de la demo
 
-Capturas reales tomadas en emulador con el APK 1.1.0. **Si el teléfono o el
-backend fallan durante la sustentación, esta galería es el Plan B**: se
-recorre en orden (Analizar → Resultado/Grad-CAM → Historial → Panel →
-Diagnóstico) y las cuatro clases quedan demostradas abajo.
+Capturas reales tomadas en emulador con el APK 1.1.0 (flujo principal) y
+1.2.0 (minijuego Aprender). **Si el teléfono o el backend fallan durante la
+sustentación, esta galería es el Plan B**: se recorre en orden (Analizar →
+Resultado/Grad-CAM → Historial → Panel → Diagnóstico → Aprender) y las
+cuatro clases quedan demostradas abajo.
 
 <p align="center">
   <img src="docs/presentacion/capturas/01-analizar.png" width="230" alt="Pantalla Analizar: elegir una MRI y clasificarla">
@@ -32,9 +33,15 @@ Diagnóstico) y las cuatro clases quedan demostradas abajo.
   <img src="docs/presentacion/capturas/09-resultado-sin-tumor.png" width="230" alt="Resultado sin tumor 100 %">
 </p>
 
-| Fila 1 (flujo) | Fila 2 (una imagen verificada por clase) |
-| --- | --- |
-| Analizar una MRI → resultado con confianza, **triaje clínico** y comparador arrastrable **MRI vs. Grad-CAM** → Historial → Panel → Diagnóstico del despliegue (`/health` v1.1.0) | Glioma 96,6 % · Meningioma 98,4 % · Pituitario 99,7 % · Sin tumor 100 % (imágenes de prueba en `docs/presentacion/imagenes-de-prueba/`) |
+<p align="center">
+  <img src="docs/presentacion/capturas/10-aprender-pregunta.png" width="230" alt="Minijuego Aprender: MRI de práctica y 4 opciones para adivinar la categoría">
+  <img src="docs/presentacion/capturas/11-aprender-respuesta-ia.png" width="230" alt="Respuesta correcta con puntos y racha, análisis de la IA precalculado con barras de probabilidad y Grad-CAM">
+  <img src="docs/presentacion/capturas/12-aprender-ficha.png" width="230" alt="Ficha modal de una clase al tocar su chip">
+</p>
+
+| Fila 1 (flujo) | Fila 2 (una imagen verificada por clase) | Fila 3 (minijuego, v1.2.0) |
+| --- | --- | --- |
+| Analizar una MRI → resultado con confianza, **triaje clínico** y comparador arrastrable **MRI vs. Grad-CAM** → Historial → Panel → Diagnóstico del despliegue (`/health` v1.2.0) | Glioma 96,6 % · Meningioma 98,4 % · Pituitario 99,7 % · Sin tumor 100 % (imágenes de prueba en `docs/presentacion/imagenes-de-prueba/`) | Aprender jugando: primero responde el estudiante, después ve la IA — **12 casos precalculados con Grad-CAM empaquetado**, sin red ni esperas |
 
 ## Criterio 1 del examen — dónde está cada cosa
 
@@ -43,7 +50,7 @@ Documento único: [`docs/viabilidad-comercial.md`](docs/viabilidad-comercial.md)
 | La rúbrica pide | Dónde está |
 | --- | --- |
 | Problema real cuantificado | Viabilidad §1 — GLOBOCAN 2024 (Perú: 1.616 casos nuevos de cáncer de cerebro/SNC) y 495 radiólogos MINSA; también informe §5 |
-| **Mercado objetivo real** | Viabilidad §2 — comprador institucional B2B (centros de imágenes/clínicas/hospitales regionales sin neurorradiólogo permanente), usuario vs. comprador, segmento educativo secundario |
+| **Mercado objetivo real** | Viabilidad §2 — hoy: **estudiantes e investigadores** (simulador educativo con el minijuego Aprender, sin pacientes); clínico: ninguno sin validación ni registro |
 | Propuesta de valor (honesta) | Viabilidad §2-§3 — **simulador educativo e prototipo de investigación**: pipeline completo y explicable sobre un dataset público. **No** es una segunda lectura ni un tamizaje utilizable en pacientes |
 | **Viabilidad comercial** | Viabilidad §2 y §5 — como producto clínico, **hoy no viable**: ninguna institución debería aceptarla sin validación clínica, DICOM, registro DIGEMID e integración asistencial. Viable hoy solo como demo académica (USD 0) |
 | **Beneficios económicos** | Viabilidad §4 — **no estimables hoy**: el radiólogo debe leer el estudio completo de todos modos (revisar la app puede sumar tiempo) y no existe comprador legítimo sin registro sanitario |
@@ -53,6 +60,22 @@ Documento único: [`docs/viabilidad-comercial.md`](docs/viabilidad-comercial.md)
 > Honestidad para la sustentación: la carga de enfermedad (GLOBOCAN/MINSA)
 > **no** es demanda de esta app. Defenderemos el prototipo y sus límites,
 > no un retorno comercial que no existe.
+
+## Novedades 1.2.0
+
+- **Minijuego Aprender (enfoque educacional):** la antigua pantalla Info se
+  fusiona en una pantalla de práctica para estudiantes — adivinar la
+  categoría de 12 MRI reales entre 4 opciones, con puntos/racha, feedback
+  inmediato y revelado posterior de la IA. Los **12 casos traen predicción y
+  Grad-CAM precalculados** (`ml/evaluation/prepare_game_demo.py`), sin
+  computar en caliente. Las fichas de las 4 clases son chips que abren un
+  modal sutil al tocarlas.
+- **Arranque en frío sin cuelgues (Render free):** probe de salud de 4 s
+  antes de clasificar; si el servidor tarda en despertar, se clasifica al
+  instante con el ONNX local (mensaje honesto en pantalla y banner), y la
+  sincronización reintenta en segundo plano con probe corto cada 30 s
+  cuando haya cola — sin ocultar el cold start. El diagnóstico del
+  despliegue responde en ≤ 8 s con el mismo criterio.
 
 ## Novedades 1.1.0
 

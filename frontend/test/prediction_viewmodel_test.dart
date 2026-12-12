@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:brain_tumor_classification/data/models/prediction_model.dart';
 import 'package:brain_tumor_classification/data/repositories/prediction_repository.dart';
 import 'package:brain_tumor_classification/data/services/api_service.dart';
+import 'package:brain_tumor_classification/data/services/offline_service.dart';
 import 'package:brain_tumor_classification/viewmodels/prediction_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -29,14 +30,32 @@ PredictionViewModel _viewModelWith(MockClient client) {
     client: client,
     baseUrl: 'http://localhost:8000/api/v1',
   );
-  return PredictionViewModel(repository: PredictionRepository(apiService: service));
+  return PredictionViewModel(
+    repository: PredictionRepository(apiService: service),
+  );
+}
+
+class _FakeOfflineService extends OfflineService {
+  int calls = 0;
+
+  @override
+  Future<PredictionModel> classify(XFile image) async {
+    calls++;
+    return const PredictionModel(
+      label: 'glioma',
+      confidence: 0.9,
+      probabilities: {'glioma': 0.9, 'no_tumor': 0.1},
+      modelVersion: 'offline-test',
+      inferenceMs: 1.0,
+    );
+  }
 }
 
 XFile _tempImage() => XFile.fromData(
-      Uint8List.fromList(List<int>.filled(64, 7)),
-      name: 'mri_test.png',
-      mimeType: 'image/png',
-    );
+  Uint8List.fromList(List<int>.filled(64, 7)),
+  name: 'mri_test.png',
+  mimeType: 'image/png',
+);
 
 void main() {
   group('PredictionModel', () {
@@ -52,7 +71,10 @@ void main() {
     });
 
     test('no_tumor se reconoce como caso sano', () {
-      final model = PredictionModel.fromJson({..._payload, 'label': 'no_tumor'});
+      final model = PredictionModel.fromJson({
+        ..._payload,
+        'label': 'no_tumor',
+      });
 
       expect(model.isTumor, isFalse);
     });
@@ -84,8 +106,11 @@ void main() {
       final client = MockClient((request) async {
         captured = request;
         capturedBody = request.body;
-        return http.Response('{"label":"glioma","confidence":0.9,'
-            '"probabilities":{},"model_version":"v1","inference_ms":10.0}', 201);
+        return http.Response(
+          '{"label":"glioma","confidence":0.9,'
+          '"probabilities":{},"model_version":"v1","inference_ms":10.0}',
+          201,
+        );
       });
       final service = ApiService(client: client);
 
@@ -93,10 +118,7 @@ void main() {
 
       expect(captured.method, 'POST');
       expect(captured.url.path, endsWith('/predict'));
-      expect(
-        captured.headers['content-type'],
-        contains('multipart/form-data'),
-      );
+      expect(captured.headers['content-type'], contains('multipart/form-data'));
       expect(capturedBody, contains('name="file"'));
     });
 
@@ -119,7 +141,9 @@ void main() {
 
   group('PredictionViewModel', () {
     test('arranca en estado idle', () {
-      final viewModel = _viewModelWith(MockClient((_) async => http.Response('', 500)));
+      final viewModel = _viewModelWith(
+        MockClient((_) async => http.Response('', 500)),
+      );
 
       expect(viewModel.status, PredictionStatus.idle);
       expect(viewModel.prediction, isNull);
@@ -127,7 +151,9 @@ void main() {
     });
 
     test('no permite clasificar sin imagen', () async {
-      final viewModel = _viewModelWith(MockClient((_) async => http.Response('', 500)));
+      final viewModel = _viewModelWith(
+        MockClient((_) async => http.Response('', 500)),
+      );
 
       await viewModel.classify();
 
@@ -137,11 +163,13 @@ void main() {
 
     test('cambia a loading y luego a success', () async {
       final viewModel = _viewModelWith(
-        MockClient((_) async => http.Response(
-              '{"label":"glioma","confidence":0.88,'
-              '"probabilities":{"glioma":0.88},"model_version":"v1","inference_ms":42.0}',
-              201,
-            )),
+        MockClient(
+          (_) async => http.Response(
+            '{"label":"glioma","confidence":0.88,'
+            '"probabilities":{"glioma":0.88},"model_version":"v1","inference_ms":42.0}',
+            201,
+          ),
+        ),
       );
       final states = <PredictionStatus>[];
       viewModel.addListener(() => states.add(viewModel.status));
@@ -157,7 +185,9 @@ void main() {
 
     test('expone el estado de error sin lanzar excepcion', () async {
       final viewModel = _viewModelWith(
-        MockClient((_) async => http.Response('{"detail":"formato no permitido"}', 400)),
+        MockClient(
+          (_) async => http.Response('{"detail":"formato no permitido"}', 400),
+        ),
       );
       viewModel.selectImage(_tempImage());
 
@@ -169,18 +199,22 @@ void main() {
     });
 
     test('gradcamUrl es null cuando el backend no devuelve mapa', () {
-      final viewModel = _viewModelWith(MockClient((_) async => http.Response('', 500)));
+      final viewModel = _viewModelWith(
+        MockClient((_) async => http.Response('', 500)),
+      );
 
       expect(viewModel.gradcamUrl, isNull);
     });
 
     test('clear restablece el estado inicial', () async {
       final viewModel = _viewModelWith(
-        MockClient((_) async => http.Response(
-              '{"label":"glioma","confidence":0.5,'
-              '"probabilities":{},"model_version":"v1","inference_ms":1.0}',
-              201,
-            )),
+        MockClient(
+          (_) async => http.Response(
+            '{"label":"glioma","confidence":0.5,'
+            '"probabilities":{},"model_version":"v1","inference_ms":1.0}',
+            201,
+          ),
+        ),
       );
       viewModel.selectImage(_tempImage());
       await viewModel.classify();
@@ -195,11 +229,13 @@ void main() {
 
     test('seleccionar una imagen invalida el resultado anterior', () async {
       final viewModel = _viewModelWith(
-        MockClient((_) async => http.Response(
-              '{"label":"glioma","confidence":0.5,'
-              '"probabilities":{},"model_version":"v1","inference_ms":1.0}',
-              201,
-            )),
+        MockClient(
+          (_) async => http.Response(
+            '{"label":"glioma","confidence":0.5,'
+            '"probabilities":{},"model_version":"v1","inference_ms":1.0}',
+            201,
+          ),
+        ),
       );
       viewModel.selectImage(_tempImage());
       await viewModel.classify();
@@ -208,6 +244,74 @@ void main() {
 
       expect(viewModel.status, PredictionStatus.idle);
       expect(viewModel.prediction, isNull);
+    });
+
+    test(
+      'servidor lento (cold start) cae al modelo local sin esperar el timeout largo',
+      () async {
+        final offline = _FakeOfflineService();
+        final client = MockClient((request) async {
+          if (request.url.path.endsWith('/health')) {
+            // Render despertando: el probe tardaria mucho mas que el timeout corto.
+            await Future<void>.delayed(const Duration(seconds: 5));
+            return http.Response('{"status":"ok"}', 200);
+          }
+          return http.Response(
+            '{"label":"meningioma","confidence":0.9,'
+            '"probabilities":{},"model_version":"v1","inference_ms":1.0}',
+            201,
+          );
+        });
+        final service = ApiService(
+          client: client,
+          baseUrl: 'http://localhost:8000/api/v1',
+        );
+        final viewModel = PredictionViewModel(
+          repository: PredictionRepository(apiService: service),
+          offlineService: offline,
+          serverProbeTimeout: const Duration(milliseconds: 50),
+        );
+
+        viewModel.selectImage(_tempImage());
+        await viewModel.classify();
+
+        expect(offline.calls, 1);
+        expect(viewModel.usedOffline, isTrue);
+        expect(viewModel.status, PredictionStatus.success);
+        expect(viewModel.prediction?.label, 'glioma');
+        expect(viewModel.isServerWaking, isFalse);
+      },
+    );
+
+    test('servidor rapido clasifica en linea sin pasar por local', () async {
+      final offline = _FakeOfflineService();
+      final client = MockClient((request) async {
+        if (request.url.path.endsWith('/health')) {
+          return http.Response('{"status":"ok"}', 200);
+        }
+        return http.Response(
+          '{"label":"meningioma","confidence":0.91,'
+          '"probabilities":{"meningioma":0.91},"model_version":"v1","inference_ms":5.0}',
+          201,
+        );
+      });
+      final service = ApiService(
+        client: client,
+        baseUrl: 'http://localhost:8000/api/v1',
+      );
+      final viewModel = PredictionViewModel(
+        repository: PredictionRepository(apiService: service),
+        offlineService: offline,
+        serverProbeTimeout: const Duration(seconds: 2),
+      );
+
+      viewModel.selectImage(_tempImage());
+      await viewModel.classify();
+
+      expect(offline.calls, 0);
+      expect(viewModel.usedOffline, isFalse);
+      expect(viewModel.prediction?.label, 'meningioma');
+      expect(viewModel.statusMessage, isNull);
     });
 
     test('descarta una respuesta que llega despues de clear', () async {

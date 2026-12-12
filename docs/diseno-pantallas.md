@@ -68,15 +68,22 @@ ejemplo, la imagen ya elegida en "Analizar").
 - **Valor para la sustentación:** es la pantalla más vistosa para mostrar avance
   sin cambiar el contrato del backend.
 
-## 4. Info (InfoView)
+## 4. Aprender (LearnView)
 
-- **Archivo:** `lib/views/info_view.dart`
-- **Proposito:** contenido educativo de las cuatro clases (RF-06) y diagnóstico
-  del despliegue.
-- **Estado:** clases estáticas + tarjeta viva con `GET /health` (versión de la
-  API, commit, entorno, modelo, base de datos, uptime y latencia). Permite
-  verificar en la demo que Render sirve la versión correcta.
-- **ViewModel:** `SystemStatusViewModel` + `HealthRepository`.
+- **Archivo:** `lib/views/learn_view.dart` (fusiona la antigua Info).
+- **Proposito:** minijuego educativo para estudiantes. Se muestra una MRI de
+  práctica (12 casos del split Testing empaquetados con su predicción IA y
+  Grad-CAM precalculados), el estudiante elige una de las 4 categorías con su
+  propio ojo, recibe feedback inmediato (puntos/racha) y recién después puede
+  revelar el análisis de la IA con barras de probabilidad y Grad-CAM. Nada
+  se computa en caliente: funciona sin servidor.
+- **Fichas de clases:** chips sutiles; al tocar uno se abre un modal inferior
+  con la descripción (sin ocupar media pantalla como antes).
+- **Diagnóstico del despliegue:** se conserva al final de esta pantalla
+  (tarjeta viva con `GET /health`): permite verificar en la demo que Render
+  sirve la versión correcta.
+- **Lógica/ViewModel:** `QuizGame` puro (`core/quiz_game.dart`, testeado sin
+  emulador) + `SystemStatusViewModel` + `HealthRepository`.
 
 ## 5. Cuenta (AuthView)
 

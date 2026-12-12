@@ -1,0 +1,194 @@
+[
+  {
+    "id": "case01",
+    "classKey": "glioma",
+    "image": "assets/game/cases/case01.jpg",
+    "gradcam": "assets/game/cases/case01_gradcam.jpg",
+    "aiLabel": "glioma",
+    "aiConfidence": 0.999435,
+    "probabilities": {
+      "glioma": 0.999435,
+      "meningioma": 0.00056,
+      "pituitario": 1e-06,
+      "no_tumor": 4e-06
+    },
+    "sourceFile": "Te-gl_105.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case02",
+    "classKey": "glioma",
+    "image": "assets/game/cases/case02.jpg",
+    "gradcam": "assets/game/cases/case02_gradcam.jpg",
+    "aiLabel": "glioma",
+    "aiConfidence": 0.990135,
+    "probabilities": {
+      "glioma": 0.990135,
+      "meningioma": 0.009835,
+      "pituitario": 2.8e-05,
+      "no_tumor": 2e-06
+    },
+    "sourceFile": "Te-gl_219.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case03",
+    "classKey": "glioma",
+    "image": "assets/game/cases/case03.jpg",
+    "gradcam": "assets/game/cases/case03_gradcam.jpg",
+    "aiLabel": "glioma",
+    "aiConfidence": 0.99965,
+    "probabilities": {
+      "glioma": 0.99965,
+      "meningioma": 0.000348,
+      "pituitario": 1e-06,
+      "no_tumor": 0.0
+    },
+    "sourceFile": "Te-gl_370.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case04",
+    "classKey": "meningioma",
+    "image": "assets/game/cases/case04.jpg",
+    "gradcam": "assets/game/cases/case04_gradcam.jpg",
+    "aiLabel": "meningioma",
+    "aiConfidence": 0.591559,
+    "probabilities": {
+      "glioma": 0.002932,
+      "meningioma": 0.591559,
+      "pituitario": 0.399817,
+      "no_tumor": 0.005692
+    },
+    "sourceFile": "Te-aug-me_12.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case05",
+    "classKey": "meningioma",
+    "image": "assets/game/cases/case05.jpg",
+    "gradcam": "assets/game/cases/case05_gradcam.jpg",
+    "aiLabel": "meningioma",
+    "aiConfidence": 0.952383,
+    "probabilities": {
+      "glioma": 4e-06,
+      "meningioma": 0.952383,
+      "pituitario": 0.002624,
+      "no_tumor": 0.04499
+    },
+    "sourceFile": "Te-me_126.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case06",
+    "classKey": "meningioma",
+    "image": "assets/game/cases/case06.jpg",
+    "gradcam": "assets/game/cases/case06_gradcam.jpg",
+    "aiLabel": "no_tumor",
+    "aiConfidence": 0.789495,
+    "probabilities": {
+      "glioma": 0.00123,
+      "meningioma": 0.209017,
+      "pituitario": 0.000258,
+      "no_tumor": 0.789495
+    },
+    "sourceFile": "Te-me_278.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case07",
+    "classKey": "pituitario",
+    "image": "assets/game/cases/case07.jpg",
+    "gradcam": "assets/game/cases/case07_gradcam.jpg",
+    "aiLabel": "pituitario",
+    "aiConfidence": 0.981802,
+    "probabilities": {
+      "glioma": 0.003868,
+      "meningioma": 0.014022,
+      "pituitario": 0.981802,
+      "no_tumor": 0.000308
+    },
+    "sourceFile": "Te-pi_105.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case08",
+    "classKey": "pituitario",
+    "image": "assets/game/cases/case08.jpg",
+    "gradcam": "assets/game/cases/case08_gradcam.jpg",
+    "aiLabel": "pituitario",
+    "aiConfidence": 0.729257,
+    "probabilities": {
+      "glioma": 8e-05,
+      "meningioma": 0.270661,
+      "pituitario": 0.729257,
+      "no_tumor": 3e-06
+    },
+    "sourceFile": "Te-pi_219.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case09",
+    "classKey": "pituitario",
+    "image": "assets/game/cases/case09.jpg",
+    "gradcam": "assets/game/cases/case09_gradcam.jpg",
+    "aiLabel": "pituitario",
+    "aiConfidence": 0.991084,
+    "probabilities": {
+      "glioma": 4.9e-05,
+      "meningioma": 0.008867,
+      "pituitario": 0.991084,
+      "no_tumor": 0.0
+    },
+    "sourceFile": "Te-pi_370.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case10",
+    "classKey": "no_tumor",
+    "image": "assets/game/cases/case10.jpg",
+    "gradcam": "assets/game/cases/case10_gradcam.jpg",
+    "aiLabel": "no_tumor",
+    "aiConfidence": 0.990771,
+    "probabilities": {
+      "glioma": 0.000372,
+      "meningioma": 0.008857,
+      "pituitario": 0.0,
+      "no_tumor": 0.990771
+    },
+    "sourceFile": "Te-no_105.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case11",
+    "classKey": "no_tumor",
+    "image": "assets/game/cases/case11.jpg",
+    "gradcam": "assets/game/cases/case11_gradcam.jpg",
+    "aiLabel": "no_tumor",
+    "aiConfidence": 0.987733,
+    "probabilities": {
+      "glioma": 3.5e-05,
+      "meningioma": 0.012231,
+      "pituitario": 1e-06,
+      "no_tumor": 0.987733
+    },
+    "sourceFile": "Te-no_219.jpg",
+    "precomputed": true
+  },
+  {
+    "id": "case12",
+    "classKey": "no_tumor",
+    "image": "assets/game/cases/case12.jpg",
+    "gradcam": "assets/game/cases/case12_gradcam.jpg",
+    "aiLabel": "no_tumor",
+    "aiConfidence": 0.999969,
+    "probabilities": {
+      "glioma": 0.0,
+      "meningioma": 3.1e-05,
+      "pituitario": 0.0,
+      "no_tumor": 0.999969
+    },
+    "sourceFile": "Te-no_370.jpg",
+    "precomputed": true
+  }
+]

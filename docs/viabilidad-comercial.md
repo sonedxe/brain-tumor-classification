@@ -59,6 +59,15 @@ Usuario honesto hoy: estudiante/investigador que clasifica imágenes de un
 dataset público y estudia el mapa Grad-CAM. Comprador clínico: no existe
 mientras no se cumpla el §5.
 
+**Implementado en la v1.2.0 (pantalla Aprender):** un minijuego donde el
+estudiante primero identifica la categoría de una de 12 MRI reales de
+práctica entre las 4 opciones, recibe feedback inmediato (acierto/error,
+puntos, racha y ficha de la clase correcta) y recién después revela el
+análisis de la IA —probabilidades por clase y Grad-CAM— **precalculado** al
+preparar la demo (`ml/evaluation/prepare_game_demo.py`): sin cómputo en
+caliente, sin servidor y sin esperas. Es la única propuesta de uso realista
+y responsable de esta app hoy: enseñar a mirar, no delegar el diagnóstico.
+
 ## 3. Qué es y qué no es la salida del modelo
 
 - La app **no da una segunda opinión**. Muestra la clase más probable de un

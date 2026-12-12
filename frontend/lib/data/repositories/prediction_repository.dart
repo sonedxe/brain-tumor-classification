@@ -9,7 +9,7 @@ import '../services/api_service.dart';
 /// directamente, lo que permite sustituirlo por un fake en las pruebas.
 class PredictionRepository {
   PredictionRepository({ApiService? apiService})
-      : _apiService = apiService ?? ApiService();
+    : _apiService = apiService ?? ApiService();
 
   final ApiService _apiService;
 
@@ -17,7 +17,8 @@ class PredictionRepository {
 
   Future<PredictionModel> classify(XFile image) => _apiService.predict(image);
 
-  Future<bool> isBackendReachable() => _apiService.checkHealth();
+  Future<bool> isBackendReachable({Duration? timeout}) =>
+      _apiService.checkHealth(timeout: timeout);
 
   Uri resolveStaticPath(String path) => _apiService.resolveStaticPath(path);
 

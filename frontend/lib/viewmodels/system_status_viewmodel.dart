@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/models/health_status.dart';
@@ -12,7 +14,7 @@ enum SystemStatusState { idle, loading, success, error }
 /// esperados, sin abrir el navegador ni usar herramientas externas.
 class SystemStatusViewModel extends ChangeNotifier {
   SystemStatusViewModel({HealthRepository? repository})
-      : _repository = repository ?? HealthRepository();
+    : _repository = repository ?? HealthRepository();
 
   final HealthRepository _repository;
 
@@ -40,11 +42,22 @@ class SystemStatusViewModel extends ChangeNotifier {
 
     final stopwatch = Stopwatch()..start();
     try {
-      _health = await _repository.fetchHealth();
+      // Timeout corto y honesto: si Render esta despertando, el diagnostico
+      // lo dice en segundos en vez de girar hasta el timeout de 60 s. La app
+      // sigue clasificando en local mientras tanto.
+      _health = await _repository.fetchHealth().timeout(
+        const Duration(seconds: 8),
+      );
       stopwatch.stop();
       _latencyMs = stopwatch.elapsedMilliseconds;
       _lastCheckedAt = DateTime.now();
       _state = SystemStatusState.success;
+    } on TimeoutException {
+      stopwatch.stop();
+      _errorMessage =
+          'El servidor tarda en despertar (plan gratuito). Reintenta en unos '
+          'segundos; mientras tanto la app clasifica con el modelo local.';
+      _state = SystemStatusState.error;
     } on ApiException catch (error) {
       stopwatch.stop();
       _errorMessage = error.message;

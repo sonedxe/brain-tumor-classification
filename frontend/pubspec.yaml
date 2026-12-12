@@ -2,7 +2,7 @@ name: brain_tumor_classification
 description: "Clasificacion de tumores cerebrales en imagenes de MRI"
 publish_to: 'none'
 
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.11.4
@@ -41,3 +41,8 @@ flutter:
     # Se regenera con: python ml/export_tflite.py --model mobilenetv3 \
     #   --output-dir frontend/assets/models --onnx-only
     - assets/models/model.onnx
+    # MRI de practica del minijuego Aprender (Brain Tumor MRI Dataset, CC BY 4.0).
+    - assets/game/
+    # Casos precalculados del juego (imagen + Grad-CAM + prediccion IA).
+    - assets/game/cases/
+    - assets/game/manifest.json

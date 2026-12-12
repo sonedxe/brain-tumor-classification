@@ -5,12 +5,13 @@ import '../core/theme.dart';
 import '../data/services/connectivity_service.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/history_viewmodel.dart';
+import '../viewmodels/prediction_viewmodel.dart';
 import '../viewmodels/stats_viewmodel.dart';
 import '../viewmodels/system_status_viewmodel.dart';
 import 'auth_view.dart';
 import 'history_view.dart';
 import 'home_view.dart';
-import 'info_view.dart';
+import 'learn_view.dart';
 import 'notification_settings_view.dart';
 import 'stats_view.dart';
 
@@ -29,7 +30,7 @@ class _AppShellState extends State<AppShell> {
     (title: 'Analizar', subtitle: 'Sube una MRI y clasifícala'),
     (title: 'Historial', subtitle: 'Tus análisis recientes'),
     (title: 'Panel', subtitle: 'Uso y distribución'),
-    (title: 'Info', subtitle: 'Aprende sobre cada clase'),
+    (title: 'Aprender', subtitle: 'Practica jugando'),
     (title: 'Cuenta', subtitle: 'Perfil opcional'),
   ];
 
@@ -110,7 +111,7 @@ class _AppShellState extends State<AppShell> {
                 HomeViewBody(),
                 HistoryView(),
                 StatsView(),
-                InfoView(),
+                LearnView(),
                 AuthView(),
               ],
             ),
@@ -154,9 +155,9 @@ class _AppShellState extends State<AppShell> {
               label: 'Panel',
             ),
             NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book),
-              label: 'Info',
+              icon: Icon(Icons.sports_esports_outlined),
+              selectedIcon: Icon(Icons.sports_esports),
+              label: 'Aprender',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),
@@ -170,7 +171,9 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-/// Banner persistente cuando no hay conexión: deja claro qué modelo se usa.
+/// Banner persistente de estado de conexion/servidor: deja claro que modelo
+/// se esta usando y que pasara con la sincronizacion, sin ocultar los
+/// arranques en frio de Render ni el modo local.
 class _OfflineBanner extends StatelessWidget {
   const _OfflineBanner();
 
@@ -179,43 +182,86 @@ class _OfflineBanner extends StatelessWidget {
     return ListenableBuilder(
       listenable: ConnectivityService.instance,
       builder: (context, _) {
-        if (ConnectivityService.instance.isOnline) {
-          return const SizedBox.shrink();
+        final prediction = context.watch<PredictionViewModel>();
+        final offline = ConnectivityService.instance.isOffline;
+
+        // Servidor despertando (Render free): no se esconde, se nombra.
+        if (prediction.isServerWaking) {
+          return const _BannerShell(
+            icon: Icons.cloud_outlined,
+            background: AppTheme.warningSoft,
+            foreground: AppTheme.warning,
+            text:
+                'Servidor despertando · se usa el modelo local · sincroniza solo al responder',
+          );
         }
-        return Material(
-          color: AppTheme.warningSoft,
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.cloud_off_outlined,
-                    size: 18,
-                    color: AppTheme.warning,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  const Expanded(
-                    child: Text(
-                      'Sin conexión · modelo local ONNX · se sincronizará al reconectar',
-                      style: TextStyle(
-                        color: AppTheme.warning,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
+        if (offline) {
+          return const _BannerShell(
+            icon: Icons.cloud_off_outlined,
+            background: AppTheme.warningSoft,
+            foreground: AppTheme.warning,
+            text:
+                'Sin conexión · modelo local ONNX · se sincronizará al reconectar',
+          );
+        }
+        if (prediction.usedOffline) {
+          return const _BannerShell(
+            icon: Icons.cloud_upload_outlined,
+            background: AppTheme.infoSoft,
+            foreground: AppTheme.primary,
+            text:
+                'Último análisis con el modelo local · sincronizará cuando el servidor responda',
+          );
+        }
+        return const SizedBox.shrink();
       },
+    );
+  }
+}
+
+class _BannerShell extends StatelessWidget {
+  const _BannerShell({
+    required this.icon,
+    required this.background,
+    required this.foreground,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: background,
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: foreground),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

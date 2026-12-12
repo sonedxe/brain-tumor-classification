@@ -355,7 +355,7 @@ lib/
 │   ├── repositories/# une modelo + servicio
 │   └── services/    # ApiService, AuthService y SessionStore (persistencia)
 ├── viewmodels/      # Prediction, History y Auth (estado + reglas)
-├── views/           # Analizar, Historial, Info, Cuenta
+├── views/           # Analizar, Historial, Panel, Aprender, Cuenta
 └── widgets/         # componentes de presentación
 ```
 
@@ -369,7 +369,8 @@ permite probar la lógica con un cliente simulado.
 | --- | --- | --- |
 | Analizar | Elegir MRI, clasificar y ver resultado + Grad-CAM | `PredictionViewModel` |
 | Historial | Listar las últimas predicciones | `HistoryViewModel` |
-| Info | Contenido educativo de las 4 clases | — (estático) |
+| Panel | Indicadores de uso y distribución por clase | `StatsViewModel` |
+| Aprender | Minijuego educativo: adivinar la categoría de 12 casos reales de práctica (precalculados, con Grad-CAM empaquetado) antes de revelar la IA; fichas de las 4 clases en modal al tocar un chip; al final, diagnóstico del despliegue | Lógica pura `QuizGame` (`core/quiz_game.dart`, probada sin emulador) + `SystemStatusViewModel` |
 | Cuenta | Login/registro opcional | `AuthViewModel` |
 
 El flujo de una acción es uniforme:
@@ -386,7 +387,7 @@ View --intención--> ViewModel --petición--> Repository --► Service --► API
   verificación de cierre) que cubren el contrato de `predict`, el historial,
   la validación de archivos, la salud, la autenticación (JWT y sesiones), el
   informe PDF, la seguridad clínica y la inferencia real con checkpoint.
-- **Frontend:** 54 pruebas (`flutter test`, cobertura 56,8 %) sobre el parseo
+- **Frontend:** 62 pruebas (`flutter test`, cobertura 60,8 %) sobre el parseo
   de DTOs, el contrato de `ApiService`, la persistencia de sesión, el modo
   offline ONNX y la lógica de los ViewModels; `flutter analyze` sin
   observaciones. Detalle y trazabilidad en `docs/pruebas-software.md`.
@@ -404,7 +405,7 @@ View --intención--> ViewModel --petición--> Repository --► Service --► API
 | Pesos de los modelos | **Recibidos** (no versionados por tamaño) | `ml/models/<modelo>/best.pt`, `metadata.json` |
 | Inferencia (IA) | **Implementada (real, con `best.pt`)** | `backend/app/services/inference.py` + pruebas con checkpoint |
 | API REST + persistencia | **Completo** | `backend/`, 71 pruebas |
-| Aplicación móvil (MVVM) | **Completo** | `frontend/`, 54 pruebas |
+| Aplicación móvil (MVVM) | **Completo** | `frontend/`, 62 pruebas |
 | Autenticación | **JWT real + sesión persistente** | `backend/app/core/security.py`, `session_store.dart` |
 | Interpretabilidad Grad-CAM | **Implementada** en `ml/` y en el backend | `ml/evaluation/gradcam.py`, `backend/app/services/gradcam.py` |
 | Documentación (Scrum, paper) | **En avance** | `docs/scrum/`, `docs/paper_laccei/` |

@@ -110,7 +110,7 @@ Para testear la lógica sin UI y concentrar la red en un solo punto
 (`docs/informe-universitario.md` §10, `docs/diseno-pantallas.md`).
 
 **15. ¿Cuántas pruebas tienen y qué falta?**
-71 backend (cobertura 93 %) y 54 frontend (56,8 %), `flutter analyze` limpio,
+71 backend (cobertura 93 %) y 62 frontend (60,8 %), `flutter analyze` limpio,
 más 1 E2E de backend (registro → predicción → historial → PDF → feedback →
 stats) en `test_e2e_flujo.py`. Falta, y lo declaramos: E2E móvil
 automatizado, prueba de carga y auditoría formal de seguridad
@@ -131,7 +131,29 @@ uptime; los mismos datos viajan en `X-App-Version`/`X-Git-Commit`. El plan
 free de Render duerme (~30 s al despertar); Plan B: capturas + modo avión
 ONNX del guion.
 
-**18. ¿Qué hizo cada integrante?**
+**18. ¿Y el minijuego Aprender? ¿Por qué precalculado?**
+Es el enfoque educacional: el estudiante mira una MRI de práctica, elige una
+de las 4 categorías con su propio ojo y solo después revela la IA. Trae 12
+casos (3 por clase, del split Testing) con predicción y Grad-CAM ya
+calculados y empaquetados (`prepare_game_demo.py`), porque computar en
+caliente durante la exposición es inviable (cold start + inferencia). La IA
+acierta 11/12 en esos casos —el caso 06 (meningioma que la IA dijo
+“sin tumor”) se mantiene a propósito para enseñar que también puede fallar.
+Las fichas de las 4 clases son chips: un toque abre un modal, sin ocupar
+media pantalla.
+
+**19. ¿Qué pasa cuando Render está dormido? ¿Se cuelga la app?**
+No. Antes de clasificar hay un probe de salud de 4 s: si el servidor no
+responde (arranque en frío del plan gratuito), se clasifica al instante con
+el ONNX local, la pantalla lo dice honestamente (“el servidor tarda en
+despertar… se sincronizará solo”) y el banner global refleja el estado. La
+sincronización reintenta en segundo plano cada 30 s con probe corto solo si
+hay cola pendiente, así que al despertar el servidor todo se sube sin que el
+usuario espere nada. El diagnóstico del despliegue también corta a los 8 s
+con el mismo mensaje. La cola vive en el teléfono (SQLite local), así que un
+reinicio del servidor no pierde el trabajo del estudiante.
+
+**20. ¿Qué hizo cada integrante?**
 Preparar antes del examen 2 minutos por capa: (a) datos/entrenamiento y
 selección OE2, (b) API/seguridad clínica/PDF y sesiones, (c) app MVVM,
 offline/sincronización y UX. El repositorio atribuye los commits; en el oral
