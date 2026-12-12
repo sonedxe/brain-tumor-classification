@@ -9,24 +9,29 @@ las de su capa.
 ## Problema y solución
 
 **1. ¿Qué problema real resuelven?**
-En el Perú se estiman 1.616 casos nuevos de cáncer de cerebro/SNC al año
-(GLOBOCAN 2024), pero hay solo ~495 médicos radiólogos, más de la mitad en
-Lima. Un estudio de MRI espera lectura manual sin segunda lectura disponible.
-Nuestra app entrega una primera clasificación explicable en minutos, con
-triaje que deriva lo dudoso al especialista. No diagnostica: es apoyo.
+Con honestidad: ninguno clínico hoy. La carga es real (1.616 casos nuevos de
+cáncer de cerebro/SNC al año en el Perú, GLOBOCAN 2024; ~495 radiólogos,
+MINSA), pero esta app no puede dar una segunda lectura ni un tamizaje: es un
+simulador educativo y prototipo de investigación que demuestra el pipeline
+completo (CNN + Grad-CAM + API + app) sobre un dataset público. Decir que
+resuelve el déficit de radiólogos sería falso.
 
-**2. ¿Quién es el cliente y quién paga?**
-Mercado primario: centros de imágenes, clínicas y hospitales regionales sin
-neurorradiólogo permanente. El comprador es la institución (dirección
-médica/administración), el usuario es el tecnólogo/médico/radiólogo revisor.
-El paciente no paga. Detalle y modelo económico en
-`docs/viabilidad-comercial.md`.
+**2. ¿Quién lo usaría realmente? ¿Quién pagaría?**
+Hoy, nadie como herramienta clínica: ninguna institución debería aceptar
+esto para pacientes sin validación clínica, DICOM, registro DIGEMID e
+integración al flujo asistencial. El uso realista actual es docencia e
+investigación sin pacientes (universidades, laboratorios), donde no hay un
+comprador clínico. Un mercado clínico solo existiría tras cumplir esa ruta
+completa (viabilidad §5).
 
 **3. ¿Cuál es el retorno de la inversión?**
-Con supuestos declarados (licencia S/ 12.000/año por sede, hora profesional
-S/ 40, 10 min ahorrados/estudio), el punto de equilibrio es ~1.800
-estudios/año por sede. Es un modelo paramétrico a validar en piloto; hoy no
-hay clientes ni ventas, y lo decimos explícitamente.
+No es estimable hoy, y presentarlo con números sería inventarlo: no hay
+comprador legítimo sin registro sanitario; el radiólogo debe leer el estudio
+completo de todos modos (revisar la app puede sumar tiempo, no ahorrarlo);
+y el costo dominante sería la validación/cumplimiento, no la nube. Retiramos
+el cálculo anterior de “punto de equilibrio” basado en minutos y precios
+supuestos. Retorno solo podría medirse tras un piloto de investigación con
+tiempos reales (`docs/viabilidad-comercial.md` §4).
 
 **4. ¿Por qué no es un dispositivo médico si apoya un diagnóstico?**
 Porque el uso declarado es académico/de apoyo con disclaimer permanente y

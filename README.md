@@ -44,15 +44,15 @@ Documento único: [`docs/viabilidad-comercial.md`](docs/viabilidad-comercial.md)
 | --- | --- |
 | Problema real cuantificado | Viabilidad §1 — GLOBOCAN 2024 (Perú: 1.616 casos nuevos de cáncer de cerebro/SNC) y 495 radiólogos MINSA; también informe §5 |
 | **Mercado objetivo real** | Viabilidad §2 — comprador institucional B2B (centros de imágenes/clínicas/hospitales regionales sin neurorradiólogo permanente), usuario vs. comprador, segmento educativo secundario |
-| Propuesta de valor | Viabilidad §3 — segunda lectura explicable en minutos, offline, triaje que deriva lo no concluyente, frente a lectura en espera / derivación / CAD-PACS |
-| **Viabilidad comercial** | Viabilidad §4 — demo USD 0 (Render free), piloto propuesto en planes gratuitos (Oracle/Neon/R2, no contratados) y salto a producción paga |
-| **Beneficios económicos** | Viabilidad §5 — ahorro de tiempo de revisión por estudio (supuestos declarados, a medir en piloto) y beneficios no monetarios (priorización, trazabilidad, formación) |
-| **Potencial retorno de la inversión** | Viabilidad §5 — fórmula ROI del comprador y punto de equilibrio: con licencia S/ 12.000/año y S/ 40/h, se paga con ~1.800 estudios/año si ahorra 10 min/estudio (tabla 5/10/15 min) |
-| Barreras (regulatorio, validación, privacidad) | Viabilidad §6 — ruta DIGEMID/SaMD (Ley 29459, D.S. 003-2020-SA), dataset Kaggle no DICOM, Ley 29733 |
+| Propuesta de valor (honesta) | Viabilidad §2-§3 — **simulador educativo e prototipo de investigación**: pipeline completo y explicable sobre un dataset público. **No** es una segunda lectura ni un tamizaje utilizable en pacientes |
+| **Viabilidad comercial** | Viabilidad §2 y §5 — como producto clínico, **hoy no viable**: ninguna institución debería aceptarla sin validación clínica, DICOM, registro DIGEMID e integración asistencial. Viable hoy solo como demo académica (USD 0) |
+| **Beneficios económicos** | Viabilidad §4 — **no estimables hoy**: el radiólogo debe leer el estudio completo de todos modos (revisar la app puede sumar tiempo) y no existe comprador legítimo sin registro sanitario |
+| **Potencial retorno de la inversión** | Viabilidad §4 — **no calculable sin inventar cifras**; se retiró el cálculo anterior basado en supuestos. Solo tendría sentido tras un piloto de investigación que mida tiempos reales y costos de cumplimiento |
+| Barreras (regulatorio, validación, privacidad) | Viabilidad §5 — checklist completo (DICOM/PACS, validación externa, estudio con lectores, calidad SaMD, DIGEMID Ley 29459 / D.S. 003-2020-SA, Ley 29733) |
 
-> Honestidad para la sustentación: precios y ahorros son **supuestos
-> declarados a validar en un piloto** — hoy no hay clientes ni ventas, y eso
-> está escrito en el documento, no oculto.
+> Honestidad para la sustentación: la carga de enfermedad (GLOBOCAN/MINSA)
+> **no** es demanda de esta app. Defenderemos el prototipo y sus límites,
+> no un retorno comercial que no existe.
 
 ## Novedades 1.1.0
 
@@ -345,7 +345,7 @@ valor por defecto de Render.
 ## Documentación
 
 - `docs/informe-universitario.md` — informe universitario completo del proyecto.
-- `docs/viabilidad-comercial.md` — problema cuantificado (Perú), mercado objetivo, propuesta de valor, costos, supuestos económicos, punto de equilibrio y retorno potencial.
+- `docs/viabilidad-comercial.md` — evaluación honesta: carga de enfermedad vs. mercado realista (hoy: educación/investigación; clínico: no viable sin validación ni registro), por qué beneficios/ROI no son estimables hoy y qué exigiría una institución real.
 - `docs/indice-evidencias.md` — índice de evidencias por criterio de rúbrica para Google Drive y plataforma educativa, con checklist de cierre.
 - `docs/presentacion/preguntas-frecuentes.md` — banco de preguntas del examen oral con respuestas verificadas (métricas y conteos únicos).
 - `docs/presentacion/diapositivas.md` — estructura de la sustentación (12 láminas) y qué mostrar en cada una.

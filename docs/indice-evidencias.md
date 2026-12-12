@@ -15,7 +15,7 @@ código; Drive/plataforma reciben los artefactos listos para el docente
 
 | Criterio | Qué exige el docente | Evidencia | Ubicación en el repo |
 | --- | --- | --- | --- |
-| 1. Sustentación del proyecto móvil, utilidad práctica y viabilidad comercial (8) | Problema real, mercado objetivo, propuesta de valor, viabilidad, beneficios y retorno | Documento comercial con cifras citadas, supuestos y punto de equilibrio | `docs/viabilidad-comercial.md` |
+| 1. Sustentación del proyecto móvil, utilidad práctica y viabilidad comercial (8) | Problema real, mercado objetivo, propuesta de valor, viabilidad, beneficios y retorno | Evaluación honesta: simulador educativo/investigación hoy; clínico no viable sin validación ni DIGEMID; ROI no estimable sin inventar cifras (explicado) | `docs/viabilidad-comercial.md` |
 | 1 | Solución ejecutada y demostrable | APK 1.1.0 + guion de demo 5–7 min + capturas reales (4 clases) + imágenes de prueba | `docs/presentacion/guion-demo.md`, `docs/presentacion/capturas/`, `docs/presentacion/imagenes-de-prueba/` |
 | 1 | Problema y justificación | Informe universitario §2, §3 y §5 (GLOBOCAN 2024, MINSA) | `docs/informe-universitario.md` |
 | 2. Documentación ordenada (4) | Informe completo y estructurado | Informe universitario (portada final, OE1–OE4, marco teórico, resultados) | `docs/informe-universitario.md` |

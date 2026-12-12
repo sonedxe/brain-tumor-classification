@@ -72,11 +72,12 @@ En este contexto, las técnicas de aprendizaje profundo han demostrado ser
 capaces de clasificar imágenes médicas con un desempeño cercano al humano en
 tareas acotadas. Sin embargo, trasladar un modelo experimental a una herramienta
 que un profesional pueda usar plantea tres retos que este proyecto aborda de
-forma conjunta:
+forma conjunta — y que, aun resueltos como prototipo, **no** bastan para un
+uso clínico (validación, regulación e integración quedan fuera del alcance):
 
 1. **Eficiencia computacional:** el modelo debe poder ejecutarse en un entorno
    de servidor modesto y, a futuro, en un dispositivo móvil.
-2. **Explicabilidad:** el especialista debe poder ver *por qué* el modelo tomó
+2. **Explicabilidad:** quien estudia la salida debe poder ver *por qué* el modelo tomó
    una decisión, no solo la clase asignada.
 3. **Integración de software:** el modelo debe quedar embebido en un sistema
    real, con interfaz de usuario, comunicación cliente–servidor y trazabilidad.
@@ -111,10 +112,11 @@ Se plantea entonces la siguiente pregunta de investigación:
 
 **Objetivo general**
 
-Desarrollar un aplicativo móvil de apoyo al diagnóstico que clasifique
-multiclase tumores cerebrales en imágenes de resonancia magnética mediante
-redes neuronales convolucionales ligeras, con interpretabilidad mediante
-Grad-CAM y comunicación cliente–servidor.
+Desarrollar un aplicativo móvil académico —simulador educativo y prototipo
+de investigación, **no** una herramienta diagnóstica— que clasifique
+multiclase imágenes de resonancia magnética con redes neuronales
+convolucionales ligeras, interpretabilidad Grad-CAM y comunicación
+cliente–servidor.
 
 **Objetivos específicos**
 
@@ -130,15 +132,15 @@ Grad-CAM y comunicación cliente–servidor.
 - **Académica:** el proyecto permite aplicar, sobre un caso real, conocimientos
   de aprendizaje profundo, visión por computador, arquitectura de software,
   desarrollo móvil y metodologías ágiles.
-- **Social:** una herramienta de apoyo que prioriza el *recall* de la clase
-  tumoral (reducir los falsos negativos) puede contribuir a un tamizaje más
-  rápido donde escasean especialistas. El problema es medible en el Perú: se
-  estiman **1.616 casos nuevos y 1.147 muertes por cáncer de cerebro/SNC en
-  2024** (GLOBOCAN 2024, población 34,2 millones), frente a solo **495 médicos
-  radiólogos** reportados por el Observatorio de Recursos Humanos en Salud del
-  MINSA, con más de la mitad concentrados en Lima. La utilidad práctica,
-  mercado objetivo, propuesta de valor, costos y retorno potencial se
-  desarrollan en `docs/viabilidad-comercial.md`.
+- **Social (con alcance honesto):** la carga de enfermedad es real —**1.616
+  casos nuevos y 1.147 muertes por cáncer de cerebro/SNC en 2024 en el Perú**
+  (GLOBOCAN 2024), frente a solo **495 médicos radiólogos** (MINSA), más de la
+  mitad en Lima—, pero **esta app no la resuelve clínicamente**: no es una
+  segunda lectura ni un tamizaje utilizable en pacientes. Su valor social
+  defendible hoy es formativo (entrenar y estudiar el pipeline con casos
+  públicos). El análisis sin maquillaje de mercado realista, de por qué no
+  hay retorno estimable hoy y de qué exigiría una institución real está en
+  `docs/viabilidad-comercial.md`.
 - **Técnica:** la comparación homogénea de cinco arquitecturas y el énfasis en
   la reproducibilidad (partición fija, semillas, manifiestos) producen evidencia
   objetiva para elegir un modelo desplegable.

@@ -109,7 +109,7 @@ porque coincide con la sustentacion.
   (54) y `flutter analyze` en verde; demo del flujo subir imagen -> resultado
   -> historial -> PDF; paper con metodologia y resultados redactados.
 - **Incremento de cierre (dic-2026):** fuente unica de metricas de la corrida
-  final en informe/paper/tabla/API, `docs/viabilidad-comercial.md` (mercado y
-  retorno), `docs/indice-evidencias.md` (Drive/plataforma) y
+  final en informe/paper/tabla/API, `docs/viabilidad-comercial.md` (evaluacion
+  honesta de mercado y viabilidad), `docs/indice-evidencias.md` (Drive/plataforma) y
   `docs/presentacion/preguntas-frecuentes.md` + `diapositivas.md` para el oral.
 - **Riesgo:** la sustentacion es sobre madurez, no sobre resultados finales.
