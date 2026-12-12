@@ -10,6 +10,50 @@ con evaluación de interpretabilidad mediante **Grad-CAM**.
 > Aviso: esta herramienta es de apoyo académico y **no constituye un dispositivo
 > médico ni sustituye el criterio de un radiólogo**.
 
+## La app en capturas — respaldo de la demo
+
+Capturas reales tomadas en emulador con el APK 1.1.0. **Si el teléfono o el
+backend fallan durante la sustentación, esta galería es el Plan B**: se
+recorre en orden (Analizar → Resultado/Grad-CAM → Historial → Panel →
+Diagnóstico) y las cuatro clases quedan demostradas abajo.
+
+<p align="center">
+  <img src="docs/presentacion/capturas/01-analizar.png" width="230" alt="Pantalla Analizar: elegir una MRI y clasificarla">
+  <img src="docs/presentacion/capturas/02-resultado-gradcam.png" width="230" alt="Resultado con etiqueta, confianza, triaje clínico y comparador MRI original vs Grad-CAM">
+  <img src="docs/presentacion/capturas/03-historial.png" width="230" alt="Historial de análisis con filtros y búsqueda">
+  <img src="docs/presentacion/capturas/04-panel.png" width="230" alt="Panel con indicadores y distribución por clase">
+  <img src="docs/presentacion/capturas/05-diagnostico-deploy.png" width="230" alt="Diagnóstico del despliegue: versión de API, commit, modelo y base de datos">
+</p>
+
+<p align="center">
+  <img src="docs/presentacion/capturas/06-resultado-glioma.png" width="230" alt="Resultado glioma 96,6 %">
+  <img src="docs/presentacion/capturas/07-resultado-meningioma.png" width="230" alt="Resultado meningioma 98,4 %">
+  <img src="docs/presentacion/capturas/08-resultado-pituitario.png" width="230" alt="Resultado tumor pituitario 99,7 %">
+  <img src="docs/presentacion/capturas/09-resultado-sin-tumor.png" width="230" alt="Resultado sin tumor 100 %">
+</p>
+
+| Fila 1 (flujo) | Fila 2 (una imagen verificada por clase) |
+| --- | --- |
+| Analizar una MRI → resultado con confianza, **triaje clínico** y comparador arrastrable **MRI vs. Grad-CAM** → Historial → Panel → Diagnóstico del despliegue (`/health` v1.1.0) | Glioma 96,6 % · Meningioma 98,4 % · Pituitario 99,7 % · Sin tumor 100 % (imágenes de prueba en `docs/presentacion/imagenes-de-prueba/`) |
+
+## Criterio 1 del examen — dónde está cada cosa
+
+Documento único: [`docs/viabilidad-comercial.md`](docs/viabilidad-comercial.md)
+
+| La rúbrica pide | Dónde está |
+| --- | --- |
+| Problema real cuantificado | Viabilidad §1 — GLOBOCAN 2024 (Perú: 1.616 casos nuevos de cáncer de cerebro/SNC) y 495 radiólogos MINSA; también informe §5 |
+| **Mercado objetivo real** | Viabilidad §2 — comprador institucional B2B (centros de imágenes/clínicas/hospitales regionales sin neurorradiólogo permanente), usuario vs. comprador, segmento educativo secundario |
+| Propuesta de valor | Viabilidad §3 — segunda lectura explicable en minutos, offline, triaje que deriva lo no concluyente, frente a lectura en espera / derivación / CAD-PACS |
+| **Viabilidad comercial** | Viabilidad §4 — demo USD 0 (Render free), piloto propuesto en planes gratuitos (Oracle/Neon/R2, no contratados) y salto a producción paga |
+| **Beneficios económicos** | Viabilidad §5 — ahorro de tiempo de revisión por estudio (supuestos declarados, a medir en piloto) y beneficios no monetarios (priorización, trazabilidad, formación) |
+| **Potencial retorno de la inversión** | Viabilidad §5 — fórmula ROI del comprador y punto de equilibrio: con licencia S/ 12.000/año y S/ 40/h, se paga con ~1.800 estudios/año si ahorra 10 min/estudio (tabla 5/10/15 min) |
+| Barreras (regulatorio, validación, privacidad) | Viabilidad §6 — ruta DIGEMID/SaMD (Ley 29459, D.S. 003-2020-SA), dataset Kaggle no DICOM, Ley 29733 |
+
+> Honestidad para la sustentación: precios y ahorros son **supuestos
+> declarados a validar en un piloto** — hoy no hay clientes ni ventas, y eso
+> está escrito en el documento, no oculto.
+
 ## Novedades 1.1.0
 
 - **Comparador Grad-CAM interactivo:** MRI original vs. mapa de calor con una
