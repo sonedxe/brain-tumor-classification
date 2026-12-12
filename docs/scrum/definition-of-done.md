@@ -12,7 +12,7 @@ apliquen. El DoD es comun a todo el equipo y no se negocia sprint a sprint.
 4. Estilo y lint en verde:
    - Backend: `python -m pytest` (todas las pruebas pasan).
    - Frontend: `flutter analyze` sin issues y `flutter test` en verde.
-   - ML: `python ml/smoke_test.py` termina 7/7 OK.
+   - ML: `python ml/smoke_test.py` termina 8/8 OK.
 5. Cubierto por al menos una prueba automatizada cuando aporta valor
    (contrato de API, regla de ViewModel, parseo de DTO).
 6. Respeta las decisiones transversales:

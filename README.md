@@ -301,6 +301,11 @@ valor por defecto de Render.
 ## Documentación
 
 - `docs/informe-universitario.md` — informe universitario completo del proyecto.
+- `docs/viabilidad-comercial.md` — problema cuantificado (Perú), mercado objetivo, propuesta de valor, costos, supuestos económicos, punto de equilibrio y retorno potencial.
+- `docs/indice-evidencias.md` — índice de evidencias por criterio de rúbrica para Google Drive y plataforma educativa, con checklist de cierre.
+- `docs/presentacion/preguntas-frecuentes.md` — banco de preguntas del examen oral con respuestas verificadas (métricas y conteos únicos).
+- `docs/presentacion/diapositivas.md` — estructura de la sustentación (12 láminas) y qué mostrar en cada una.
+- `docs/arquitectura-cloud.md` / `docs/pruebas-software.md` — informes formales de arquitectura cloud y de pruebas (con PDF en la misma carpeta).
 - `docs/scrum/` — aplicación de Scrum: roles, ceremonias, product backlog,
   historial de sprints y Definition of Done.
 - `docs/diseno-pantallas.md` — las pantallas consolidadas (Analizar, Historial,

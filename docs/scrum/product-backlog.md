@@ -37,9 +37,9 @@ usa puntos de historia (Fibonacci).
 | US-16 | equipo | documentar la metodologia y el avance | cumplir la rubrica | E6 | Must | 5 | `docs/scrum/` |
 | US-17 | equipo | redactar el articulo cientifico | entregar el paper | E6 | Must | 8 | `docs/paper_laccei/` |
 
-## Priorizacion del proximo sprint (semana 8)
+## Priorizacion del cierre (examen final)
 
-El examen parcial es la sustentacion del **nivel de madurez**. El PO prioriza
+El examen final es la sustentacion del **nivel de madurez**. El PO prioriza
 que todo lo "Must" este en verde y que el paper tenga al menos el avance
 metodologico:
 

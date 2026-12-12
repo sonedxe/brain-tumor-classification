@@ -45,42 +45,45 @@ CLASS_CATALOG: dict[str, dict[str, object]] = {
     },
 }
 
-# Metricas de test tomadas de ml/evaluation/reports/comparison.json.
+# Metricas de test de la corrida final de checkpoints, fuente unica:
+# ml/evaluation/reports/runs/20261024T093636Z-429ce5c1/comparison.json
+# (las metricas extraidas de los notebooks en reports/comparison.json son
+# historicas y ya no se usan en la API ni en los informes).
 MODEL_REGISTRY: dict[str, dict[str, object]] = {
     "mobilenetv3": {
         "architecture": "mobilenet_v3_large",
-        "num_parameters_m": 5.483,
-        "accuracy": 0.8719,
-        "macro_f1": 0.869725,
-        "roc_auc": 0.971,
+        "num_parameters_m": 4.207,
+        "accuracy": 0.90125,
+        "macro_f1": 0.899109,
+        "roc_auc": 0.975949,
     },
     "efficientnetb0": {
         "architecture": "efficientnet_b0",
-        "num_parameters_m": 5.289,
-        "accuracy": 0.8706,
-        "macro_f1": 0.867325,
-        "roc_auc": 0.9711,
+        "num_parameters_m": 4.013,
+        "accuracy": 0.910625,
+        "macro_f1": 0.908014,
+        "roc_auc": 0.980174,
     },
     "shufflenetv2": {
         "architecture": "shufflenet_v2_x1_0",
-        "num_parameters_m": 2.279,
-        "accuracy": 0.8256,
-        "macro_f1": 0.8215,
-        "roc_auc": 0.9539,
+        "num_parameters_m": 1.258,
+        "accuracy": 0.856875,
+        "macro_f1": 0.854095,
+        "roc_auc": 0.964715,
     },
     "densenet121": {
         "architecture": "densenet121",
-        "num_parameters_m": 7.979,
-        "accuracy": 0.8756,
-        "macro_f1": 0.87415,
-        "roc_auc": 0.9677,
+        "num_parameters_m": 6.958,
+        "accuracy": 0.8825,
+        "macro_f1": 0.880209,
+        "roc_auc": 0.970517,
     },
     "resnet18": {
         "architecture": "resnet18",
-        "num_parameters_m": 11.69,
-        "accuracy": 0.8569,
-        "macro_f1": 0.853675,
-        "roc_auc": 0.9644,
+        "num_parameters_m": 11.179,
+        "accuracy": 0.863125,
+        "macro_f1": 0.860258,
+        "roc_auc": 0.963305,
     },
 }
 
@@ -116,10 +119,15 @@ def _seed_models(db: Session, active_version: str) -> None:
     for name, meta in MODEL_REGISTRY.items():
         version = f"{name}-v1"
         if name in existing:
-            # Mantiene el modelo activo alineado con la configuracion actual.
+            # Mantiene el modelo activo y sus metricas alineados con la
+            # configuracion actual (p. ej. tras actualizar la corrida oficial).
             model = db.scalar(select(MLModel).where(MLModel.name == name))
             if model is not None:
                 model.is_active = version == active_version
+                model.num_parameters_m = float(meta["num_parameters_m"])
+                model.accuracy = float(meta["accuracy"])
+                model.macro_f1 = float(meta["macro_f1"])
+                model.roc_auc = float(meta["roc_auc"])
             continue
         db.add(
             MLModel(

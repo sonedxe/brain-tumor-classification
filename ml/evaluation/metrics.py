@@ -345,6 +345,7 @@ def compute_metrics(
         reasons["tumor_recall"] = "falta soporte verdadero para una o más clases tumorales"
 
     auc_by_class: dict[str, float | None] = {}
+    auc_macro: float | None = None
     if probabilities is None:
         reasons["roc_auc_macro_ovr"] = "no se proporcionaron probabilidades por clase"
         auc_by_class = {name: None for name in classes}

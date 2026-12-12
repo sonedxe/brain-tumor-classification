@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versión | 1.1 (versión unificada final + correcciones) |
-| Fecha | Noviembre de 2026 |
+| Versión | 1.1 (versión unificada final + verificación de cierre) |
+| Fecha | Diciembre de 2026 |
 | Estado | Línea base de calidad para la sustentación |
 | Grupo | Grupo 3 |
 | Integrantes | Edson Gutierrez, Leonardo Panta, Giacomo Madrid |
@@ -29,7 +29,7 @@ Este informe presenta la estrategia y los resultados de las pruebas del aplicati
 
 La versión evaluada es la **versión unificada final**, que integra en `main` tres líneas de trabajo: la capa de seguridad clínica y el reporte PDF local, el informe clínico del backend con historial rediseñado y notificaciones, y la experimentación de modelos con sus métricas.
 
-El resultado principal es que el sistema es **apto para una demostración académica** y para un piloto controlado sin pacientes reales. La base automatizada suma **69 pruebas backend** (`pytest`, cobertura **94 %**) y **52 pruebas frontend** (`flutter test`, cobertura **57,7 %** de líneas), más la evidencia de **5 arquitecturas ML comparadas** donde EfficientNet-B0 obtiene la mejor exactitud (91,06 %) y MobileNetV3 (90,13 %) se mantiene como modelo desplegado por su equilibrio entre precisión y tamaño. No es apto todavía para uso clínico ni para producción con SLA, porque faltan pruebas E2E en el móvil, pruebas de carga y una auditoría formal de seguridad.
+El resultado principal es que el sistema es **apto para una demostración académica** y para un piloto controlado sin pacientes reales. La base automatizada suma **71 pruebas backend** (`pytest`, cobertura **93 %** medida en la verificación de cierre) y **54 pruebas frontend** (`flutter test`, cobertura **56,8 %** de líneas), más la evidencia de **5 arquitecturas ML comparadas** donde EfficientNet-B0 obtiene la mejor exactitud (91,06 %) y MobileNetV3 (90,13 %) se mantiene como modelo desplegado por su equilibrio entre precisión y tamaño. No es apto todavía para uso clínico ni para producción con SLA, porque faltan pruebas E2E en el móvil, pruebas de carga y una auditoría formal de seguridad.
 
 ---
 
@@ -186,7 +186,7 @@ La misma tabla se verifica en el móvil (`clinical_safety_test.dart`), lo que re
 | ID | Caso | Precondición | Pasos | Datos | Resultado esperado | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | CP-034 | Métricas reproducibles | Entorno ML | `run_all.py` + `test_metrics_reproducibility` | split fijo | Mismas métricas en dos corridas | PASS |
-| CP-035 | Comparación de 5 arquitecturas | Checkpoints | Evaluar test fijo | 800 imágenes | Tabla 7.3 con EfficientNet-B0 al frente | PASS |
+| CP-035 | Comparación de 5 arquitecturas | Checkpoints | Evaluar test fijo | 1.600 imágenes | Tabla 7.4 con EfficientNet-B0 al frente | PASS |
 
 ### 5.9 Sesiones y flujo E2E (CP-036 a CP-038)
 
@@ -205,7 +205,7 @@ La misma tabla se verifica en el móvil (`clinical_safety_test.dart`), lo que re
 | Autenticación y sesiones | CP-001 – CP-006, CP-036, CP-037 | `backend/tests/test_auth.py` (18) + `auth_viewmodel_test.dart` (sesión, refresh y logout) |
 | Clasificación y contrato API | CP-007 – CP-010, CP-013 | `test_predict.py` + `test_catalog_endpoints.py` |
 | Validación de imágenes | CP-011, CP-012 | `test_predict.py` (rechazos) |
-| Triaje clínico online/offline | CP-015 – CP-019 | `test_clinical_safety.py` (8) + `clinical_safety_test.dart` |
+| Triaje clínico online/offline | CP-015 – CP-019 | `test_clinical_safety.py` (7) + `clinical_safety_test.dart` |
 | Historial, filtros y stats | CP-022, CP-023, CP-014 | `test_catalog_endpoints.py` + `history_viewmodel_test` + `confidence_and_history_filters_test` |
 | Informe PDF backend y móvil | CP-024 – CP-027 | `test_pdf_report.py` (6) + `report_service_test.dart` |
 | Modo offline ONNX | CP-028 – CP-030 | `offline_test.dart` |
@@ -221,22 +221,22 @@ La misma tabla se verifica en el móvil (`clinical_safety_test.dart`), lo que re
 
 | Suite | Herramienta | Casos | Resultado |
 | --- | --- | --- | --- |
-| Backend / API | `pytest` + `TestClient` | **69** | **69 passed**; cobertura **94 %** (`pytest-cov`) |
-| Frontend / ViewModels / offline | `flutter test` | **52** | **52 passed**; cobertura **57,7 %** de líneas |
+| Backend / API | `pytest` + `TestClient` | **71** | **71 passed**; cobertura **93 %** (`pytest-cov`, verificación de cierre) |
+| Frontend / ViewModels / offline | `flutter test` | **54** | **54 passed**; cobertura **56,8 %** de líneas (`--coverage`) |
 | Análisis estático Flutter | `flutter analyze` | — | **No issues found** |
-| ML / pipeline | `unittest` + `smoke_test.py` | **13** + 8 checks | Reproducibilidad en verde; comparación de 5 modelos disponible |
+| ML / pipeline | `unittest` + `smoke_test.py` | **27** + 8 checks | Reproducibilidad en verde (verificación de cierre); comparación de 5 modelos disponible |
 | E2E backend | `pytest` | 1 | **passed** (`test_e2e_flujo.py`: registro → predict → historial → detalle → PDF → feedback → stats) |
 | E2E móvil / carga / seguridad / accesibilidad | — | 0 | **No ejecutado**; planificado |
 
 **Conclusión:** el sistema es **apto para una demostración académica** y para un piloto controlado sin pacientes reales. No es apto todavía para uso clínico ni para producción con SLA.
 
-### 7.2 Backend (69 pruebas, cobertura 94 %)
+### 7.2 Backend (71 pruebas, cobertura 93 %)
 
-Se ejecutaron autenticación y sesiones (18, incluyendo rotación de refresh, revocación en logout y el flujo E2E), catálogos e historial (11), predicción y validación (12), inferencia real con pesos (6), seguridad clínica (8), informe PDF (6) y salud/contrato (4), más el E2E completo (1). La cobertura medida con `pytest-cov` es **94 %** (1223 sentencias), por encima de la meta del 80 %. Los 6 de informe PDF cubren descarga válida, supervivencia sin Grad-CAM, 403 entre usuarios, 404 y exigencia de autenticación.
+Verificación de cierre (diciembre de 2026, `pytest --collect-only` y corrida completa en verde). Por archivo: autenticación y sesiones (`test_auth.py`, 18, incluyendo rotación de refresh y revocación en logout), catálogos e historial (`test_catalog_endpoints.py`, 10), predicción y validación (`test_predict.py`, 13), inferencia real con pesos (`test_inference_real.py`, 10), seguridad clínica (`test_clinical_safety.py`, 7), informe PDF (`test_pdf_report.py`, 6), salud/contrato (`test_health.py`, 6) y flujo E2E (`test_e2e_flujo.py`, 1): **71 en total**. La cobertura medida con `pytest-cov` en esa misma corrida es **93 %** (1.352 sentencias, 95 sin cubrir), por encima de la meta del 80 %. Los 6 de informe PDF cubren descarga válida, supervivencia sin Grad-CAM, 403 entre usuarios, 404 y exigencia de autenticación.
 
-### 7.3 Frontend (52 pruebas, cobertura 57,7 %)
+### 7.3 Frontend (54 pruebas, cobertura 56,8 %)
 
-Cubren DTOs, `ApiService`, ViewModels, historial con filtros y búsqueda, triaje clínico local, clasificación de confianza, modo offline, sesión con refresh/logout y generación de PDF local. La cobertura medida con `flutter test --coverage` es **57,7 %** de líneas (768/1330), por debajo de la meta del 70 %: el hueco está en vistas y servicios de sincronización, que se proponen como próximos tests.
+Cubren DTOs, `ApiService`, ViewModels, historial con filtros y búsqueda, triaje clínico local, clasificación de confianza, modo offline, sesión con refresh/logout y generación de PDF local. La cobertura medida con `flutter test --coverage` en la verificación de cierre es **56,8 %** de líneas (812/1.429), por debajo de la meta del 70 %: el hueco está en vistas y servicios de sincronización, que se proponen como próximos tests.
 
 ### 7.4 Modelos (comparación de 5 arquitecturas)
 
@@ -252,12 +252,12 @@ EfficientNet-B0 es el más exacto; MobileNetV3 se mantiene como modelo desplegad
 
 ### 7.5 Hallazgos principales
 
-1. La API está bien cubierta a nivel de contrato (94 %), incluyendo el `id` de predicción que exige el informe backend.
+1. La API está bien cubierta a nivel de contrato (93 %), incluyendo el `id` de predicción que exige el informe backend.
 2. La doble vía de PDF (local y backend) funciona y no se pisa: una sirve sin conexión y la otra como documento oficial trazable.
 3. El triaje clínico está duplicado con buena intención (backend y móvil), lo que reduce divergencias online/offline.
 4. El historial rediseñado (filtros, búsqueda, orden) y las notificaciones quedaron integrados sin romper el contrato plano previo.
 5. Sesiones corregidas: el refresh ahora es de un solo uso con rotación, el logout revoca en el backend (antes solo limpiaba el móvil) y el secreto JWT por defecto se amplió a más de 32 caracteres tras el aviso de `PyJWT`.
-6. Cobertura medida en la v1.1: backend 94 % (meta cumplida), frontend 57,7 % (bajo la meta del 70 %; faltan vistas y sincronización).
+6. Cobertura medida en la verificación de cierre de la v1.1: backend 93 % (meta cumplida), frontend 56,8 % (bajo la meta del 70 %; faltan vistas y sincronización).
 
 ---
 
@@ -272,7 +272,7 @@ EfficientNet-B0 es el más exacto; MobileNetV3 se mantiene como modelo desplegad
 | `best.pt` eliminado en la rama de experimentación | Alta | **Resuelto en la unificación:** se conservó el peso de 17 MB. |
 | `*_predictions.json` pesados en `main` | Baja | **Resuelto:** solo se versionan `comparison.json` y `*_metrics.json`; los crudos se regeneran. |
 | Falta `refresh`/`logout` en tests | Media | **Resuelto en v1.1:** 6 pruebas backend + 3 frontend; el logout ahora revoca en el backend. |
-| Cobertura frontend bajo la meta (57,7 % < 70 %) | Media | Añadir tests a vistas y sincronización antes del piloto. |
+| Cobertura frontend bajo la meta (56,8 % < 70 %) | Media | Añadir tests a vistas y sincronización antes del piloto. |
 | Cambios en planes gratuitos (Render/Neon/R2) | Media | Revisar cuotas antes del despliegue; ver informe de arquitectura. |
 
 No quedan defectos S1/S2 abiertos conocidos en la versión unificada.
@@ -283,7 +283,7 @@ No quedan defectos S1/S2 abiertos conocidos en la versión unificada.
 
 Una versión se publica solo si:
 
-- `pytest` 69/69 en verde (cobertura ≥ 80 %, actual 94 %) y `flutter test` 52/52 en verde.
+- `pytest` 71/71 en verde (cobertura ≥ 80 %, actual 93 %) y `flutter test` 54/54 en verde.
 - `flutter analyze` sin issues.
 - `smoke_test` 8/8 en el entorno ML.
 - 0 defectos S1/S2 abiertos.
@@ -305,13 +305,13 @@ Antes de publicar el sistema, el equipo debe probar el consumo de memoria, el ti
 
 ## Nota final
 
-Los nombres de servicios y las cifras incluidas corresponden a la versión unificada revisada en noviembre de 2026. No se incluyen referencias académicas extensas para mantener el documento como informe práctico; las condiciones comerciales deben confirmarse directamente en las páginas oficiales de cada proveedor.
+Los nombres de servicios y las cifras de conteo/cobertura corresponden a la verificación de cierre de diciembre de 2026 sobre la versión 1.1.0 (71 pruebas backend y 54 frontend, corridas en verde, con coberturas de 93 % y 56,8 %). Las condiciones comerciales de los proveedores deben confirmarse en sus páginas oficiales; la viabilidad comercial del producto se desarrolla en `docs/viabilidad-comercial.md`.
 
 ---
 
 ## Anexos
 
-- **A. Evidencia backend:** `backend/tests/` (69 pruebas + E2E), `backend/app/services/pdf_report.py`, `backend/app/services/clinical_safety.py`.
-- **B. Evidencia frontend:** `frontend/test/` (52 pruebas), `frontend/lib/data/services/report_service.dart` (unificado), `frontend/widgets/result_card.dart`, `auth_viewmodel.dart` (refresh/logout).
+- **A. Evidencia backend:** `backend/tests/` (71 pruebas, incluye el E2E), `backend/app/services/pdf_report.py`, `backend/app/services/clinical_safety.py`.
+- **B. Evidencia frontend:** `frontend/test/` (54 pruebas), `frontend/lib/data/services/report_service.dart` (unificado), `frontend/widgets/result_card.dart`, `auth_viewmodel.dart` (refresh/logout).
 - **C. Evidencia ML:** `ml/evaluation/reports/runs/20261024T093636Z-429ce5c1/comparison.json` y `*_metrics.json`; `ml/tests/test_metrics_reproducibility.py`.
 - **D. Trazabilidad de la unificación:** commits de fusión en `unificacion-final` (docs + notificaciones + experimentación curada).

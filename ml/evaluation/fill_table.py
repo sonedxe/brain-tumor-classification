@@ -96,9 +96,14 @@ def _fmt(value, *, percent: bool = False, decimals: int = 2) -> str:
         return ""
     if isinstance(value, str):
         return value
-    if percent:
-        return f"{value * 100:.{decimals}f} %"
-    return f"{value:.{decimals}f}"
+    # Redondeo half-up decimal: el redondeo bancario de Python convierte
+    # 90,125 % en 90,12 %, cuando la convencion academica espera 90,13 %.
+    from decimal import ROUND_HALF_UP, Decimal
+
+    quantum = Decimal(1).scaleb(-decimals)
+    number = Decimal(str(value * 100)) if percent else Decimal(str(value))
+    rounded = number.quantize(quantum, rounding=ROUND_HALF_UP)
+    return f"{rounded} %" if percent else f"{rounded}"
 
 
 def render_principal(metrics: dict[str, dict]) -> list[str]:

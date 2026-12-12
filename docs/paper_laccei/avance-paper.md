@@ -1,14 +1,13 @@
 # Avance del artículo científico (formato LACCEI)
 
-> Estado: **borrador v0.3**. Secciones I–VI desarrolladas. Los resultados
-> provienen de `ml/evaluation/reports/` (extraídos de los notebooks de
-> entrenamiento con `extract_notebooks.py`); re-evaluar los checkpoints
-> desplegados es un control opcional de reproducibilidad.
+> Estado: **borrador v0.3 para sustentación**. Secciones I–VI desarrolladas. Los
+> resultados provienen de la corrida final de checkpoints
+> (`ml/evaluation/reports/runs/20261024T093636Z-429ce5c1/comparison.json`).
 
 ## Clasificación de tumores cerebrales en imágenes de resonancia magnética
 ## mediante CNN ligeras y Grad-CAM
 
-**Autores.** *Integrantes del equipo — Universidad Nacional Mayor de San Marcos.*
+**Autores.** Edson Gutierrez · Leonardo Panta · Giacomo Madrid — Universidad Nacional Mayor de San Marcos (Grupo 3).
 **Área temática.** Ingeniería de software, inteligencia artificial aplicada a la salud.
 
 ### Resumen
@@ -33,8 +32,9 @@ images. Four lightweight CNN architectures (MobileNetV3, EfficientNetB0,
 ShuffleNetV2, and DenseNet121) are compared against ResNet18 as a baseline,
 all by transfer learning with ImageNet weights under a single protocol.
 Interpretability uses Grad-CAM, and deployment uses a REST API consumed by a
-Flutter app with MVVM architecture. Quantitative results are added in the
-final manuscript.
+Flutter app with MVVM architecture. On the held-out test split (1,600 images),
+EfficientNetB0 reaches 91.06% accuracy and the deployed MobileNetV3 reaches
+90.13% with lower measured latency.
 
 **Keywords.** brain tumors, deep learning, CNN, Grad-CAM, mobile application.
 
@@ -141,54 +141,61 @@ confusión están en `docs/tabla-comparativa.md` y `ml/evaluation/reports/`.
 
 | Modelo | Params (M) | Tamaño (MB) | Exactitud | Macro F1 | Recall tumor | ROC-AUC OVR |
 | --- | --- | --- | --- | --- | --- | --- |
-| DenseNet121 | 7.98 | 27.12 | **87.56 %** | **87.41 %** | **84.00 %** | 0.9677 |
-| MobileNetV3 | 5.48 | 16.25 | 87.19 % | 86.97 % | 83.08 % | 0.9710 |
-| EfficientNetB0 | 5.29 | 15.59 | 87.06 % | 86.73 % | 82.75 % | **0.9711** |
-| ResNet18 (ref.) | 11.69 | 42.72 | 85.69 % | 85.37 % | 81.42 % | 0.9644 |
-| ShuffleNetV2 | 2.28 | 4.96 | 82.56 % | 82.15 % | 77.08 % | 0.9539 |
+| EfficientNetB0 | 4.01 | 15.59 | **91.06 %** | **90.80 %** | **88.17 %** | **0.9802** |
+| MobileNetV3 | 4.21 | 16.25 | 90.13 % | 89.91 % | 86.92 % | 0.9759 |
+| DenseNet121 | 6.96 | 27.12 | 88.25 % | 88.02 % | 84.58 % | 0.9705 |
+| ResNet18 (ref.) | 11.18 | 42.72 | 86.31 % | 86.03 % | 81.92 % | 0.9633 |
+| ShuffleNetV2 | 1.26 | 4.96 | 85.69 % | 85.41 % | 81.17 % | 0.9647 |
+
+Fuente: corrida final de checkpoints
+(`ml/evaluation/reports/runs/20261024T093636Z-429ce5c1/comparison.json`),
+única fuente oficial de métricas del manuscrito, el informe y la API.
 
 Observaciones:
 
-- Las cuatro CNN ligeras superan o igualan a la referencia ResNet18 en exactitud
-  y macro F1, con menos parámetros, salvo ShuffleNetV2.
-- **Glioma es la clase más difícil** para todos los modelos (recall 0.68–0.71);
-  *no tumor* es la más fácil (recall ≥ 0.99). El *recall* tumoral agregado está
-  dominado por la detección de glioma.
+- Las cuatro CNN ligeras superan a la referencia ResNet18 en exactitud y macro
+  F1, con menos parámetros y menor tamaño de checkpoint.
+- **Glioma es la clase más difícil** para todos los modelos (recall por clase
+  0,71–0,75); *no tumor* es la más fácil (recall ≥ 0,99). El *recall* tumoral
+  agregado está dominado por la detección de glioma.
 - El Grad-CAM (`ml/evaluation/gradcam.py` y `backend/app/services/gradcam.py`)
   genera mapas por arquitectura; la validación cualitativa de coherencia con la
   lesión queda como revisión manual sobre un conjunto fijo de imágenes.
 
 ## V. Discusión
 
-**Selección del modelo.** DenseNet121 obtiene las mejores métricas brutas
-(exactitud, macro F1 y *recall* tumoral), pero es el más pesado (~8 M de
-parámetros). MobileNetV3 y EfficientNetB0 están prácticamente empatados:
-MobileNetV3 gana por un margen mínimo en exactitud y macro F1, y EfficientNetB0
-en ROC-AUC y tamaño. Siguiendo el criterio declarado —exactitud/F1, *recall*
-tumoral, tiempo de inferencia, tamaño y facilidad de conversión a TFLite, y
-calidad del mapa de calor— **MobileNetV3** es la opción recomendada para el
-despliegue móvil: ofrece un desempeño casi idéntico al líder con un modelo
-menos de la mitad de pesado y diseñado explícitamente para dispositivos. La
-medición de milisegundos por imagen requiere el mismo hardware de destino y se
-deja como paso de validación.
+**Selección del modelo.** EfficientNetB0 obtiene las mejores métricas brutas
+(exactitud 91,06 %, macro F1 90,80 %, *recall* tumoral 88,17 %). Siguiendo el
+criterio declarado —exactitud/F1, *recall* tumoral, tiempo de inferencia,
+tamaño, facilidad de exportación a ONNX y calidad del mapa de calor— se
+despliega **MobileNetV3** (90,13 % / 89,91 % / 86,92 %): es casi tan exacto como
+el líder, registra menor latencia medida (0,21 vs. 0,37 ms/imagen en la GPU de
+evaluación), está diseñado explícitamente para dispositivos móviles y su
+exportación a ONNX ya fue verificada en emulador con el APK 1.1.0. ShuffleNetV2,
+el más liviano (4,96 MB, 0,10 ms/imagen), se descarta por su menor *recall*
+tumoral (81,17 %): en un apoyo diagnóstico, el falso negativo pesa más que el
+ahorro de cómputo. Los ms/imagen corresponden a la GPU de evaluación y solo
+sirven para comparar arquitecturas entre sí.
 
 **Integración.** El backend carga el checkpoint (`best.pt`) y ejecuta la
 inferencia real y el Grad-CAM sin cambiar el contrato HTTP. Así, la capa de
 modelo y la de software evolucionan de forma independiente.
 
 **Limitaciones.** Los resultados provienen de una única partición de prueba; no
-se realizó validación cruzada. Las métricas reportadas corresponden a la corrida
-documentada; re-evaluar el *checkpoint* desplegado con el mismo manifiesto es un
-control de reproducibilidad pendiente.
+se realizó validación cruzada ni validación clínica con pacientes o radiólogos.
+Las métricas corresponden a la corrida final de checkpoints evaluada con el
+manifiesto fijo de partición; la coherencia del Grad-CAM solo se revisó de
+forma cualitativa en la demo, sin medición formal.
 
 ## VI. Conclusiones
 
 1. Se compararon cinco arquitecturas bajo un protocolo homogéneo y reproducible
    (224×224, normalización ImageNet, *transfer learning* con *backbone*
    congelado, Adam, una partición fija con `seed=42`).
-2. Las CNN ligeras alcanzan una exactitud competitiva (hasta 87.6 %) sin
-   *fine-tuning* del *backbone*; MobileNetV3 ofrece el mejor equilibrio
-   exactitud/tamaño para el despliegue móvil.
+2. Las CNN ligeras alcanzan una exactitud competitiva (hasta 91,06 % con
+   EfficientNetB0) sin *fine-tuning* del *backbone*; MobileNetV3 (90,13 %) se
+   despliega por su equilibrio exactitud/latencia/tamaño y su ONNX verificado
+   en dispositivo.
 3. La decisión del modelo se interpreta con Grad-CAM por arquitectura, y el
    sistema se integra de extremo a extremo (datos → modelo → API → app).
 4. Trabajo futuro: conversión a TFLite para inferencia *on-device*, validación
@@ -197,8 +204,11 @@ control de reproducibilidad pendiente.
 
 ## Referencias
 
-Se mantendrán en el formato de la plantilla LACCEI. La lista vigente se
-conserva en el manuscrito base; las notas de corrección entre el paper original
+Se mantendrán en el formato de la plantilla LACCEI. La lista base (arquitecturas
+y Grad-CAM) está en `docs/literatura/README.md`, junto con las referencias de
+contexto usadas en la versión final: IARC/GLOBOCAN 2024 (Perú: 1.616 casos
+nuevos de cáncer de cerebro/SNC) y MINSA, Observatorio de Recursos Humanos en
+Salud (495 médicos radiólogos). Las notas de corrección entre el paper original
 y el repositorio están en `docs/notas-correccion-paper.md`.
 
 ## Apéndice A — Correspondencia con el repositorio

@@ -194,6 +194,16 @@ class MetricsReproducibilityTests(unittest.TestCase):
         self.assertIn("roc_auc_per_class.pituitario", result["undefined_metric_reasons"])
         self.assertIn("roc_auc_macro_ovr", result["undefined_metric_reasons"])
 
+    def test_missing_probabilities_yields_null_auc_with_reason(self) -> None:
+        # Regresion: sin probabilidades, roc_auc_macro_ovr debe ser None
+        # (con su razon), no un UnboundLocalError.
+        labels = np.array([0, 1, 2, 3])
+        result = metrics.compute_metrics(labels, labels.copy(), CLASSES, None)
+        self.assertEqual(result["accuracy"], 1.0)
+        self.assertIsNone(result["roc_auc_macro_ovr"])
+        self.assertTrue(all(value is None for value in result["roc_auc_per_class"].values()))
+        self.assertIn("roc_auc_macro_ovr", result["undefined_metric_reasons"])
+
     def test_loss_and_probabilities_are_computed_from_same_synthetic_logits(self) -> None:
         logits = np.array([[2.0, 0.0, 0.0, 0.0], [0.0, 2.0, 0.0, 0.0]])
         y_true = np.array([0, 1])

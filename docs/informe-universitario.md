@@ -5,12 +5,12 @@
 ---
 
 **Universidad:** Universidad Nacional Mayor de San Marcos
-**Facultad / Escuela:** Ingeniería de Sistemas e Informática *(ajustar)*
-**Curso:** Taller de Desarrollo de Proyectos de Software *(ajustar)*
-**Docente:** Ing. *(ajustar)*
-**Integrantes:** *(completar nombres y códigos)*
-**Semana del avance:** 7
-**Fecha:** Octubre de 2026
+**Facultad / Escuela:** Ingeniería de Sistemas e Informática
+**Curso:** Taller de Desarrollo de Proyectos de Software
+**Docente:** David Calderón Vilca
+**Integrantes:** Edson Gutierrez · Leonardo Panta · Giacomo Madrid (Grupo 3)
+**Estado:** Versión final para sustentación (release 1.1.0)
+**Fecha:** Diciembre de 2026
 
 ---
 
@@ -51,10 +51,10 @@ arquitectura cliente–servidor: una API REST en FastAPI que ejecuta la
 inferencia y persiste únicamente el *hash* de la imagen, y una aplicación
 **Flutter** construida bajo el patrón **MVVM**.
 
-El estado actual corresponde a la **semana 8**. El pipeline de entrenamiento,
-la API, la aplicación móvil y su documentación están implementados y
-verificados. La inferencia real (carga de pesos + Grad-CAM) está implementada y
-en funcionamiento, sin cambiar el contrato HTTP.
+El estado actual corresponde a la **versión final de sustentación (1.1.0)**. El
+pipeline de entrenamiento, la API, la aplicación móvil y su documentación están
+implementados y verificados. La inferencia real (carga de pesos + Grad-CAM)
+está implementada y en funcionamiento, sin cambiar el contrato HTTP.
 
 **Palabras clave:** tumores cerebrales, aprendizaje profundo, CNN, Grad-CAM,
 MVVM, Flutter, FastAPI, Scrum.
@@ -132,7 +132,13 @@ Grad-CAM y comunicación cliente–servidor.
   desarrollo móvil y metodologías ágiles.
 - **Social:** una herramienta de apoyo que prioriza el *recall* de la clase
   tumoral (reducir los falsos negativos) puede contribuir a un tamizaje más
-  rápido donde escasean especialistas.
+  rápido donde escasean especialistas. El problema es medible en el Perú: se
+  estiman **1.616 casos nuevos y 1.147 muertes por cáncer de cerebro/SNC en
+  2024** (GLOBOCAN 2024, población 34,2 millones), frente a solo **495 médicos
+  radiólogos** reportados por el Observatorio de Recursos Humanos en Salud del
+  MINSA, con más de la mitad concentrados en Lima. La utilidad práctica,
+  mercado objetivo, propuesta de valor, costos y retorno potencial se
+  desarrollan en `docs/viabilidad-comercial.md`.
 - **Técnica:** la comparación homogénea de cinco arquitecturas y el énfasis en
   la reproducibilidad (partición fija, semillas, manifiestos) producen evidencia
   objetiva para elegir un modelo desplegable.
@@ -303,11 +309,16 @@ API REST en **FastAPI** con persistencia **SQLite** vía SQLAlchemy.
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `POST` | `/api/v1/predict` | Clasifica una imagen MRI |
+| `POST` | `/api/v1/predict` | Clasifica una imagen MRI (con capa de seguridad clínica) |
 | `GET` | `/api/v1/history` | Últimas predicciones |
-| `GET` | `/api/v1/health` | Estado del servicio y del modelo |
-| `POST` | `/api/v1/auth/register` | Registro de cuenta (JWT real) |
-| `POST` | `/api/v1/auth/login` | Inicio de sesión (JWT real) |
+| `GET` | `/api/v1/predictions/{id}` | Detalle con las 4 probabilidades |
+| `POST` | `/api/v1/predictions/{id}/feedback` | Revisión humana (human-in-the-loop) |
+| `GET` | `/api/v1/predictions/{id}/report.pdf` | Informe clínico en PDF (requiere token del dueño) |
+| `GET` | `/api/v1/models` / `GET /api/v1/classes` | Catálogos de modelos y clases |
+| `GET` | `/api/v1/stats/summary` | Conteos por clase y latencia media |
+| `GET` | `/api/v1/health` / `GET /api/v1/version` | Estado y versión del despliegue |
+| `POST` | `/api/v1/auth/register` / `login` | Registro e inicio de sesión (JWT real) |
+| `POST` | `/api/v1/auth/refresh` / `logout` | Rotación de refresh token / revocación de sesión |
 | `GET` | `/api/v1/auth/me` | Usuario autenticado (valida el JWT) |
 
 Contrato de `POST /api/v1/predict`:
@@ -325,10 +336,10 @@ Contrato de `POST /api/v1/predict`:
 }
 ```
 
-**Privacidad:** la tabla `prediction_logs` guarda únicamente
-`image_hash` (SHA-256), `label`, `confidence`, `model_version`,
-`inference_ms` y `created_at`. No se almacenan nombres, metadatos DICOM ni el
-nombre original del archivo.
+**Privacidad:** las tablas `images`/`predictions` guardan únicamente el hash
+SHA-256 de la imagen (deduplicación), etiqueta, confianza, probabilidades,
+versión del modelo y tiempos. No se almacenan nombres de pacientes, metadatos
+DICOM ni el nombre original del archivo.
 
 ### 8.4 Capa de frontend (`frontend/`)
 
@@ -369,14 +380,17 @@ View --intención--> ViewModel --petición--> Repository --► Service --► API
 
 ### 8.5 Calidad y pruebas
 
-- **Backend:** 37 pruebas automatizadas (`pytest`) que cubren el contrato de
-  `predict`, el historial, la validación de archivos, la salud, la
-  autenticación (JWT) y la inferencia real con un checkpoint de prueba.
-- **Frontend:** 23 pruebas (`flutter test`) sobre el parseo de DTOs, el
-  contrato de `ApiService`, la persistencia de sesión y la lógica de los
-  ViewModels; `flutter analyze` sin observaciones.
-- **ML:** `smoke_test.py` (7/7) valida el entorno, las etiquetas, la partición,
-  el *dataloader* y las capas de Grad-CAM sin necesidad de GPU.
+- **Backend:** 71 pruebas automatizadas (`pytest`, cobertura 93 % en la
+  verificación de cierre) que cubren el contrato de `predict`, el historial,
+  la validación de archivos, la salud, la autenticación (JWT y sesiones), el
+  informe PDF, la seguridad clínica y la inferencia real con checkpoint.
+- **Frontend:** 54 pruebas (`flutter test`, cobertura 56,8 %) sobre el parseo
+  de DTOs, el contrato de `ApiService`, la persistencia de sesión, el modo
+  offline ONNX y la lógica de los ViewModels; `flutter analyze` sin
+  observaciones. Detalle y trazabilidad en `docs/pruebas-software.md`.
+- **ML:** `smoke_test.py` (8/8) valida el entorno, las etiquetas, la partición,
+  el *dataloader*, las métricas y las capas de Grad-CAM sin necesidad de GPU;
+  27 pruebas unitarias de ML en verde (`ml/tests/`).
 
 ## 9. Resultados
 
@@ -384,11 +398,11 @@ View --intención--> ViewModel --petición--> Repository --► Service --► API
 
 | Componente | Estado | Evidencia |
 | --- | --- | --- |
-| Pipeline de datos y entrenamiento | **Completo** | `ml/`, `smoke_test.py` 7/7 |
+| Pipeline de datos y entrenamiento | **Completo** | `ml/`, `smoke_test.py` 8/8 |
 | Pesos de los modelos | **Recibidos** (no versionados por tamaño) | `ml/models/<modelo>/best.pt`, `metadata.json` |
 | Inferencia (IA) | **Implementada (real, con `best.pt`)** | `backend/app/services/inference.py` + pruebas con checkpoint |
-| API REST + persistencia | **Completo** | `backend/`, 37 pruebas |
-| Aplicación móvil (MVVM) | **Completo** | `frontend/`, 23 pruebas |
+| API REST + persistencia | **Completo** | `backend/`, 71 pruebas |
+| Aplicación móvil (MVVM) | **Completo** | `frontend/`, 54 pruebas |
 | Autenticación | **JWT real + sesión persistente** | `backend/app/core/security.py`, `session_store.dart` |
 | Interpretabilidad Grad-CAM | **Implementada** en `ml/` y en el backend | `ml/evaluation/gradcam.py`, `backend/app/services/gradcam.py` |
 | Documentación (Scrum, paper) | **En avance** | `docs/scrum/`, `docs/paper_laccei/` |
@@ -408,27 +422,33 @@ GET  /api/v1/history         → [ {id, label, confidence, model_version, ...} ]
 
 ### 9.3 Resultados comparativos
 
-Salida de `ml/evaluation/reports/comparison.json` (evaluación de test sobre
-1.600 imágenes; figuras y métricas por clase en `ml/evaluation/reports/`):
+Salida de la corrida final de evaluación de checkpoints
+(`ml/evaluation/reports/runs/20261024T093636Z-429ce5c1/comparison.json`),
+fuente única también de la tabla comparativa, del paper y del catálogo
+`GET /models` (evaluación de test sobre 1.600 imágenes):
 
 | Modelo | Params (M) | Tamaño (MB) | Exactitud | Macro F1 | Recall tumor | ROC-AUC OVR | ms/imagen | Apto móvil |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DenseNet121 | 7.98 | 27.12 | **87.56 %** | **87.41 %** | **84.00 %** | 0.9677 | — | Media |
-| MobileNetV3 | 5.48 | 16.25 | 87.19 % | 86.97 % | 83.08 % | 0.9710 | — | **Alta** |
-| EfficientNetB0 | 5.29 | 15.59 | 87.06 % | 86.73 % | 82.75 % | **0.9711** | — | Alta |
-| ResNet18 (ref.) | 11.69 | 42.72 | 85.69 % | 85.37 % | 81.42 % | 0.9644 | — | Baja |
-| ShuffleNetV2 | 2.28 | 4.96 | 82.56 % | 82.15 % | 77.08 % | 0.9539 | — | **Alta** |
+| EfficientNetB0 | 4.01 | 15.59 | **91.06 %** | **90.80 %** | **88.17 %** | **0.9802** | 0.37 | Alta (alternativa) |
+| MobileNetV3 | 4.21 | 16.25 | 90.13 % | 89.91 % | 86.92 % | 0.9759 | 0.21 | **Alta (desplegado)** |
+| DenseNet121 | 6.96 | 27.12 | 88.25 % | 88.02 % | 84.58 % | 0.9705 | 0.97 | Media |
+| ResNet18 (ref.) | 11.18 | 42.72 | 86.31 % | 86.03 % | 81.92 % | 0.9633 | 0.24 | Baja |
+| ShuffleNetV2 | 1.26 | 4.96 | 85.69 % | 85.41 % | 81.17 % | 0.9647 | 0.10 | Alta (liviano) |
 
-Modelo recomendado para el despliegue móvil: **MobileNetV3** (mejor equilibrio
-exactitud/tamaño). Glioma es la clase más difícil para todos los modelos. Los
-`ms/imagen` requieren el hardware de destino y quedan como validación pendiente.
+EfficientNetB0 obtiene las mejores métricas brutas. Se despliega **MobileNetV3**
+por su menor latencia medida (0,21 vs. 0,37 ms/imagen en la GPU de evaluación),
+su diseño orientado a móvil y porque su exportación a ONNX (IR 9) ya está
+verificada en emulador con el APK 1.1.0; ShuffleNetV2 se descarta pese a ser el
+más liviano (4,96 MB) porque su recall tumoral (81,17 %) implica más falsos
+negativos. Glioma es la clase más difícil para todos los modelos (recall
+0,71–0,75) y `no_tumor` la más fácil (≥ 0,99). Los `ms/imagen` corresponden a la
+GPU de evaluación: sirven para comparar arquitecturas, no son la latencia en
+un teléfono ni en el servidor de demostración.
 
-> **Nota de trazabilidad:** estas métricas corresponden a la corrida de los
-> notebooks de entrenamiento (la documentada en el ANEXO comparativo). Los
-> checkpoints `ml/models/*/best.pt` pueden ser de una corrida posterior con
-> mayor exactitud de validación; re-evaluarlos con
-> `python ml/training/run_all.py --skip-train` y volver a correr
-> `ml/evaluation/fill_table.py` es un paso opcional.
+> **Nota de trazabilidad:** existe una corrida histórica extraída de los
+> notebooks (exactitudes 82,56 %–87,56 %, en `*_notebook_metrics.json`) que ya
+> no se cita en ningún documento ni en la API; la tabla superior es la única
+> oficial. Generarla: `python ml/evaluation/fill_table.py`.
 
 ## 10. Discusión
 
@@ -479,14 +499,15 @@ calidad transversal.
   opcional de reproducibilidad.
 - Generar y publicar los mapas Grad-CAM con el modelo desplegado y completar la
   tabla comparativa con `ml/evaluation/fill_table.py`.
-- Completar la conversión a **TFLite** para llevar el modelo al dispositivo
-  (`ml/export_tflite.py`).
+- El modelo ya llega al dispositivo vía **ONNX** (verificado en emulador);
+  la conversión a **TFLite** (`ml/export_tflite.py`) queda como alternativa
+  futura si se requiere un runtime más ligero.
 - Ampliar las pruebas de integración extremo a extremo y la cobertura de las
   pantallas con `flutter_test`.
 
 ## 13. Referencias
 
-*(Completar en formato IEEE/LACCEI. Lista base:)*
+*Formato IEEE/LACCEI (lista completa en `docs/literatura/README.md`):*
 
 1. Saeedi, S., et al. *A novel deep learning-based approach for classification
    of brain tumors*, SpringerPlus, 2023.
@@ -500,6 +521,8 @@ calidad transversal.
    Architecture Design*, ECCV, 2018.
 7. Huang, G., et al. *Densely Connected Convolutional Networks*, CVPR, 2017.
 8. He, K., et al. *Deep Residual Learning for Image Recognition*, CVPR, 2016.
+9. IARC / GLOBOCAN 2024. *Peru fact sheet* — Brain, CNS: 1.616 casos nuevos y 1.147 muertes estimadas (2024). https://gco.iarc.who.int/today/en/fact-sheets-populations/604/peru
+10. MINSA (Perú), Observatorio de Recursos Humanos en Salud — 495 médicos radiólogos a nivel nacional, con concentración en Lima (citado en Panamericana TV, 2025).
 
 ## 14. Anexos
 

@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versión | 1.0 (informe académico) |
-| Fecha | Noviembre de 2026 |
+| Versión | 1.0 (informe académico, verificado al cierre) |
+| Fecha | Diciembre de 2026 |
 | Estado | Propuesta para revisión académica |
 | Grupo | Grupo 3 |
 | Integrantes | Edson Gutierrez, Leonardo Panta, Giacomo Madrid |
@@ -65,6 +65,12 @@ servicios ya estén contratados ni que se hayan realizado pruebas de
 carga. Las cifras de capacidad son aproximadas y deben comprobarse con
 el sistema funcionando. La aplicación es una herramienta académica de
 apoyo y no reemplaza la evaluación de un profesional médico.
+
+> **Estado al cierre (diciembre de 2026).** El despliegue de demostración
+> vigente sigue siendo Render (plan gratuito) con SQLite y el APK 1.1.0.
+> Oracle Cloud, Neon PostgreSQL y Cloudflare R2 **no están contratados**:
+> son la arquitectura propuesta para un piloto, no el despliegue actual.
+> No confundir ambos en la sustentación.
 
 # 2. Estado actual del sistema
 
@@ -211,7 +217,7 @@ inesperados.
 # Nota final
 
 Los nombres de servicios y las cifras incluidas corresponden a la
-propuesta revisada en noviembre de 2026. No se incluyen referencias
+propuesta verificada al cierre, en diciembre de 2026. No se incluyen referencias
 académicas extensas para mantener el documento como informe práctico;
 las condiciones comerciales deben confirmarse directamente en las
 páginas oficiales de cada proveedor.

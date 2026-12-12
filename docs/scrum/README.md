@@ -2,7 +2,7 @@
 
 Registro de la aplicacion de Scrum al proyecto de clasificacion de tumores
 cerebrales. Sirve como evidencia del punto "aplicacion de una metodologia de
-desarrollo de software" de la rubrica del examen parcial.
+desarrollo de software" de la rubrica del examen final.
 
 ## 1. Por que Scrum y no cascada
 

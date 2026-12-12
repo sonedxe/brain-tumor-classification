@@ -16,10 +16,10 @@ sprints).
 | S5 | App Flutter: captura y resultado (MVVM) | 10 | 10 | Cerrado |
 | S6 | Navegacion, historial e info (pantallas) | 8 | 8 | Cerrado |
 | S7 | Cuenta opcional, MVVM del historial, documentos | 11 | 11 | Cerrado |
-| S8 | Paper, Scrum y sustentacion (examen parcial) | 13 | - | En curso |
+| S8 | Paper, Scrum y sustentacion (examen final) | 13 | 13 | Cerrado |
 
 Velocidad (media S4-S6): ~9.7 pts/sprint. S8 se compromete de forma prudente
-porque coincide con el examen parcial.
+porque coincide con la sustentacion.
 
 ## S0 - Puesta en marcha
 
@@ -39,7 +39,7 @@ porque coincide con el examen parcial.
 
 - **Items:** US-03.
 - **Incremento:** `ml/training/{train,run_all,kfold,dataloader}.py`, cinco YAML
-  en `ml/configs/`, `smoke_test.py` (7/7).
+  en `ml/configs/`, `smoke_test.py` (8/8 al cierre).
 - **Impedimento resuelto:** ShuffleNetV2 no existe en timm 1.x -> se adopta
   torchvision de forma uniforme para las cinco arquitecturas con pesos ImageNet
   (ver `docs/notas-correccion-paper.md` §5).
@@ -92,7 +92,7 @@ porque coincide con el examen parcial.
   (lo entregaba el compañero de ML). Se mitigó temporalmente con un mock;
   hoy la inferencia es real con los cinco `best.pt`.
 
-## S8 - En curso (examen parcial)
+## S8 - Cierre (examen final)
 
 - **Sprint Goal:** dejar el proyecto en nivel de madurez sustentable y avanzar
   el articulo cientifico.
@@ -105,7 +105,11 @@ porque coincide con el examen parcial.
     el backend, autenticacion JWT real con sesion persistente, script de export
     a TFLite (`ml/export_tflite.py`) y volcado de resultados a la tabla
     (`ml/evaluation/fill_table.py`).
-- **Criterio de aceptacion:** `pytest` (backend), `flutter test` y
-  `flutter analyze` en verde; demo del flujo subir imagen -> resultado ->
-  historial; paper con metodologia redactada.
+- **Criterio de aceptacion:** `pytest` (71, cobertura 93 %), `flutter test`
+  (54) y `flutter analyze` en verde; demo del flujo subir imagen -> resultado
+  -> historial -> PDF; paper con metodologia y resultados redactados.
+- **Incremento de cierre (dic-2026):** fuente unica de metricas de la corrida
+  final en informe/paper/tabla/API, `docs/viabilidad-comercial.md` (mercado y
+  retorno), `docs/indice-evidencias.md` (Drive/plataforma) y
+  `docs/presentacion/preguntas-frecuentes.md` + `diapositivas.md` para el oral.
 - **Riesgo:** la sustentacion es sobre madurez, no sobre resultados finales.

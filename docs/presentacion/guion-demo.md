@@ -122,6 +122,9 @@ Recalca el aviso académico y agradece.
 | Offline / ONNX | Modo avión + sincronización |
 | Pruebas | 71 backend + 54 Flutter, `docs/pruebas-software.md` |
 | Despliegue reproducible | `docs/despliegue-final.md`, Dockerfile, workflow APK |
+| Mercado, viabilidad y retorno | `docs/viabilidad-comercial.md` (lámina 11) + `docs/presentacion/diapositivas.md` |
+| Examen oral (dominio individual) | `docs/presentacion/preguntas-frecuentes.md` (18 preguntas con respuesta verificada) |
+| Índice Drive/plataforma | `docs/indice-evidencias.md` |
 
 ## Plan B
 
